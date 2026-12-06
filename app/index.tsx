@@ -502,12 +502,17 @@ const styles = StyleSheet.create({
   scrollContent: { flexGrow: 1, paddingHorizontal: 22, paddingTop: 16, paddingBottom: 44 },
   header: {
     minHeight: 72,
+    marginHorizontal: 8,
+    marginTop: 8,
     paddingHorizontal: 22,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(230,246,235,0.08)",
+    borderRadius: 22,
+    overflow: "hidden",
+    backgroundColor: "rgba(18,38,30,0.30)",
+    borderWidth: 1,
+    borderColor: "rgba(230,246,235,0.10)",
   },
   brand: { flexDirection: "row", alignItems: "center", gap: 11 },
   brandMark: {
@@ -536,6 +541,7 @@ const styles = StyleSheet.create({
   subtitle: { color: C.muted, fontSize: 13, marginTop: 8, lineHeight: 20 },
   surfaceFrame: {
     borderRadius: 28,
+    backgroundColor: "transparent",
     shadowColor: "#000000", shadowOpacity: 0.55, shadowRadius: 40,
     shadowOffset: { width: 0, height: 20 }, elevation: 14,
   },
@@ -543,8 +549,8 @@ const styles = StyleSheet.create({
     borderRadius: 28, overflow: "hidden", padding: 1,
   },
   surfacePanel: {
-    overflow: "hidden", borderRadius: 27,
-    backgroundColor: "rgba(18,38,30,0.42)",
+    overflow: "hidden", borderRadius: 28,
+    backgroundColor: "rgba(18,38,30,0.34)",
     ...Platform.select({
       web: { boxShadow: "inset 0 1px 1px rgba(255,255,255,0.16)" } as any,
       default: { borderTopWidth: 0 },
@@ -552,7 +558,7 @@ const styles = StyleSheet.create({
   },
   surfaceTint: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(18,38,30,0.42)",
+    backgroundColor: "rgba(18,38,30,0.34)",
   },
   surfaceInnerGlow: {
     position: "absolute", top: 0, left: 1, right: 1, height: 1,
