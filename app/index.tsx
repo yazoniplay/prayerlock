@@ -40,10 +40,12 @@ function formatTime(date: Date) {
 }
 
 function formatCountdown(milliseconds: number) {
-  const total = Math.max(0, Math.floor(milliseconds / 60000));
-  const hours = Math.floor(total / 60);
-  const minutes = total % 60;
-  return hours ? `${hours}h ${String(minutes).padStart(2, "0")}m` : `${minutes}m`;
+  const total = Math.max(0, Math.floor(milliseconds / 1000));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  const clock = String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+  return hours ? hours + "h " + clock : clock;
 }
 
 function formatToday(date: Date) {
@@ -142,7 +144,7 @@ export default function HomeScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      const timer = setInterval(() => setNow(new Date()), 30_000);
+      const timer = setInterval(() => setNow(new Date()), 1_000);
       return () => clearInterval(timer);
     }, []),
   );
