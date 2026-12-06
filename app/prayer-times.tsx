@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Coordinates } from "adhan";
-import { createPrayerTimes, type PrayerCalculationMethod, type AsrMadhab, type HighLatitudeAdjustment } from "../lib/prayer-times";
+import { getPrayerSchedule, type PrayerCalculationMethod, type AsrMadhab, type HighLatitudeAdjustment } from "../lib/prayer-times";
+import { loadPrayerPreferences, savePrayerPreferences } from "../lib/prayer-preferences";
 import * as Location from "expo-location";
 import { Link } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -64,15 +65,14 @@ function formatCountdown(milliseconds: number) {
 }
 
 function getPrayerRows(coordinates: Coordinates, date: Date, method: MethodKey, madhab: MadhabKey, highLatitude: HighLatitudeKey): PrayerRow[] {
-  const times = createPrayerTimes(coordinates.latitude, coordinates.longitude, date, method, madhab, highLatitude);
-  return [
-    { name: "Fajr", time: times.fajr, isPrayer: true },
-    { name: "Sunrise", time: times.sunrise, isPrayer: false },
-    { name: "Dhuhr", time: times.dhuhr, isPrayer: true },
-    { name: "Asr", time: times.asr, isPrayer: true },
-    { name: "Maghrib", time: times.maghrib, isPrayer: true },
-    { name: "Isha", time: times.isha, isPrayer: true },
-  ];
+  return getPrayerSchedule(
+    coordinates.latitude,
+    coordinates.longitude,
+    date,
+    method,
+    madhab,
+    highLatitude,
+  );
 }
 
 export default function PrayerTimesScreen() {
@@ -81,6 +81,43 @@ export default function PrayerTimesScreen() {
   const [method, setMethod] = useState<MethodKey>("mwl");
   const [madhab, setMadhab] = useState<MadhabKey>("shafi");
   const [highLatitude, setHighLatitude] = useState<HighLatitudeKey>("middleOfTheNight");
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    loadPrayerPreferences()
+      .then((saved) => {
+        if (!active || !saved) return;
+        setCoordinates(new Coordinates(saved.latitude, saved.longitude));
+        setArea(saved.area);
+        setMethod(saved.method);
+        setMadhab(saved.madhab);
+        setHighLatitude(saved.highLatitude);
+      })
+      .catch(() => {
+        if (active) setError("Saved prayer settings could not be loaded.");
+      })
+      .finally(() => {
+        if (active) setPreferencesLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!preferencesLoaded || !coordinates) return;
+    savePrayerPreferences({
+      latitude: coordinates.latitude,
+      longitude: coordinates.longitude,
+      area,
+      method,
+      madhab,
+      highLatitude,
+    }).catch(() => {
+      setError("Your settings changed, but could not be saved on this device.");
+    });
+  }, [preferencesLoaded, coordinates, area, method, madhab, highLatitude]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [now, setNow] = useState(new Date());
