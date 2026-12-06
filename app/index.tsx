@@ -247,6 +247,7 @@ export default function HomeScreen() {
                   <Text style={styles.heroPrayerArabic}>{arabicPrayerName(nextPrayer.name)}</Text>
                   <Text style={styles.heroPrayerName}>{nextPrayer.name}</Text>
                   <Text style={styles.heroPrayerTime}>{formatTime(nextPrayer.time)}</Text>
+                  <View style={styles.heroIllustration}><Ionicons name="moon-stars-outline" size={23} color="rgba(226,193,138,0.88)" /><Text style={styles.heroIllustrationText}>الصلاة نور</Text></View>
                 </View>
                 <View style={styles.countdownBox}>
                   <Text style={styles.countdownLabel}>TIME REMAINING</Text>
@@ -532,8 +533,8 @@ const createStyles = (C: typeof DARK | typeof LIGHT) => StyleSheet.create({
   countdownBox: { minWidth: 126, backgroundColor: "rgba(255,255,255,0.10)", borderRadius: 13, paddingHorizontal: 14, paddingVertical: 12 },
   countdownLabel: { color: "#C2D9CA", fontSize: 8, fontWeight: "800", letterSpacing: 1 },
   countdownValue: { color: "#F5EBDD", fontSize: 23, fontWeight: "800", marginTop: 4, fontVariant: ["tabular-nums"] },
-  heroIllustration: { width: 44, alignItems: "center", justifyContent: "center", paddingBottom: 3 },
-  heroIllustrationText: { color: "rgba(226,193,138,0.75)", fontSize: 8, marginTop: 4, fontFamily: "serif" },
+  heroIllustration: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 10, opacity: 0.9 },
+  heroIllustrationText: { color: "rgba(226,193,138,0.75)", fontSize: 8, fontFamily: "serif" },
   heroDivider: { height: 1, backgroundColor: "rgba(255,255,255,0.16)" },
   heroBottom: { flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 14 },
   heroFootnote: { color: "#C7D9CC", fontSize: 10, flex: 1 },
