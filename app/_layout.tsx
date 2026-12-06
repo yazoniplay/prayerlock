@@ -1,24 +1,17 @@
 import { Stack } from "expo-router";
-import { View, useWindowDimensions } from "react-native";
-import { AppSidebar } from "../components/AppSidebar";
+import { View } from "react-native";
 
 export default function RootLayout() {
-  const { width } = useWindowDimensions();
-  const isDesktop = width >= 900;
-
   return (
-    <View style={{ flex: 1, flexDirection: isDesktop ? "row" : "column", backgroundColor: "#0A1F1A" }}>
-      <AppSidebar />
-      <View style={{ flex: 1, minWidth: 0, backgroundColor: "#F5F6F1" }}>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            animation: "fade",
-            animationDuration: 120,
-            contentStyle: { backgroundColor: "#F5F6F1" },
-          }}
-        />
-      </View>
+    <View style={{ flex: 1, backgroundColor: "#0A1F1A" }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: "fade",
+          animationDuration: 140,
+          contentStyle: { backgroundColor: "#0A1F1A" },
+        }}
+      />
     </View>
   );
 }
