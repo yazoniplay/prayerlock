@@ -320,7 +320,7 @@ export default function HomeScreen() {
 
           <View style={[styles.secondaryColumn, wide && styles.columnWide]}>
             <View style={styles.sectionBlock}>
-              <SectionTitle title="Your consistency" detail="From your prayer log" />
+              <SectionTitle title="Your consistency" detail="From your prayer log" rowStyle={styles.sectionTitleRow} titleStyle={styles.sectionTitle} detailStyle={styles.sectionDetail} />
               <View style={styles.statsGrid}>
                 <View style={styles.statCard}>
                   <View style={styles.statIcon}><Ionicons name="flame-outline" size={18} color="#B98743" /></View>
@@ -338,7 +338,7 @@ export default function HomeScreen() {
             </View>
 
             <View style={styles.sectionBlock}>
-              <SectionTitle title="This week" detail="Prayer log · last 7 days" />
+              <SectionTitle title="This week" detail="Prayer log · last 7 days" rowStyle={styles.sectionTitleRow} titleStyle={styles.sectionTitle} detailStyle={styles.sectionDetail} />
               <View style={styles.weekCard}>
                 <View style={styles.weekSummary}>
                   <View>
@@ -372,7 +372,7 @@ export default function HomeScreen() {
             </View>
 
             <View style={styles.sectionBlock}>
-              <SectionTitle title="Quick access" detail="Go straight to a tool" />
+              <SectionTitle title="Quick access" detail="Go straight to a tool" rowStyle={styles.sectionTitleRow} titleStyle={styles.sectionTitle} detailStyle={styles.sectionDetail} />
               <View style={styles.quickCard}>
                 <Link href="/prayer-times" asChild>
                   <Pressable accessibilityRole="button" style={styles.quickRow}>
@@ -400,7 +400,7 @@ export default function HomeScreen() {
 
             {preferences ? (
               <View style={styles.sectionBlock}>
-                <SectionTitle title="Prayer calculation" detail="Your current settings" />
+                <SectionTitle title="Prayer calculation" detail="Your current settings" rowStyle={styles.sectionTitleRow} titleStyle={styles.sectionTitle} detailStyle={styles.sectionDetail} />
                 <View style={styles.calculationCard}>
                   <View style={styles.calculationHeading}>
                     <View style={styles.calculationIcon}><Ionicons name="options-outline" size={18} color={C.green} /></View>
@@ -450,7 +450,7 @@ export default function HomeScreen() {
   );
 }
 
-const createStyles = (C: typeof DARK) => StyleSheet.create({
+const createStyles = (C: typeof DARK | typeof LIGHT) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.page },
   page: { width: "100%", maxWidth: 1120, alignSelf: "center", paddingHorizontal: 26, paddingTop: 18, paddingBottom: 48 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 25, borderBottomWidth: 1, borderBottomColor: C.line },
