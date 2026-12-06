@@ -1,10 +1,10 @@
 # PrayerLock
 
-A Muslim lifestyle and prayer-discipline app for Android and the web.
+A Muslim prayer, Quran and daily-practice companion for Android and the web.
 
 ## Product direction
 
-PrayerLock combines prayer times, Quran, daily ayat, hadith, adhkar, Qibla, prayer tracking and a deliberate prayer-time focus experience.
+PrayerLock combines accurate prayer times, Quran reading, daily ayat, hadith, adhkar, Qibla, prayer tracking and a deliberate prayer-time focus experience.
 
 The defining feature is **PrayerLock Mode**: a user-configured Android restriction experience that encourages the user to pause distractions and complete their prayer. The experience must always include transparent permissions, clear setup, accessible emergency/recovery paths and safeguards against accidental lockouts. A submitted prayer-mat photo is an accountability prompt, not proof that worship occurred.
 
@@ -14,7 +14,30 @@ The defining feature is **PrayerLock Mode**: a user-configured Android restricti
 - React Native + TypeScript
 - Expo Router
 - Android-first, with Expo Web as the companion web target
+- `adhan` for on-device prayer-time calculations
+- `expo-location` for opt-in foreground location
 - Native Android modules will be introduced for capabilities that cannot be implemented safely or reliably in the JavaScript layer.
+
+## Implemented
+
+- Premium PrayerLock home experience.
+- Location-aware prayer-time setup for Android and secure web contexts.
+- On-device prayer calculations with selectable calculation method, Asr madhab and high-latitude adjustment.
+- Foreground-only location permission; no background location permission is requested.
+- Next-prayer indicator and live countdown while the prayer-times screen is open.
+
+## Not implemented yet
+
+- Persistent settings and location preferences.
+- Mosque-specific offsets and verified local prayer-time comparisons.
+- Quran corpus, translations, audio and search.
+- Hadith and adhkar libraries.
+- Qibla compass and Islamic calendar.
+- Prayer tracking, reminders and notifications.
+- Android PrayerLock enforcement engine, camera accountability flow and recovery controls.
+- Accounts, cloud sync and AI.
+
+No sample religious text, fabricated prayer times, fake tracking or simulated device locking should be presented as live functionality.
 
 ## Development
 
@@ -41,15 +64,11 @@ Type checking:
 npm run typecheck
 ```
 
-## Current status
-
-This is the initial UI and application foundation. Prayer times shown in the dashboard are illustrative placeholders and must not be used for actual prayer scheduling. Location-aware prayer calculations, Quran data, authentication, persistence, notifications and the native PrayerLock engine are not implemented yet.
-
 ## Engineering principles
 
 1. Never fabricate prayer times or religious references.
-2. Keep prayer calculation method, madhab/asr setting, timezone and high-latitude rules explicit.
-3. Keep all sensitive permissions opt-in and explain why they are needed.
+2. Keep prayer calculation method, madhab/Asr setting, timezone and high-latitude rules explicit.
+3. Keep sensitive permissions opt-in and explain why they are needed.
 4. Never claim a photo proves a prayer took place.
 5. Never create an unrecoverable device lockout.
 6. Keep AI behind a provider interface; no AI provider or key is required for the initial app.
