@@ -253,7 +253,7 @@ export default function HomeScreen() {
         style={StyleSheet.absoluteFill}
       />
       <Animated.View pointerEvents="none" style={[styles.ambientGlowTop, ambientTop]} />
-      <Animated.View pointerEvents="none" style={[styles.ambientGlowGold, ambientBottom]} />
+      <Animated.View pointerEvents="none" style={[styles.ambientGlowGold, ambientTop]} />
       <View pointerEvents="none" style={styles.ambientGlowCenter} />
       <View pointerEvents="none" style={styles.ambientGlowWarmCenter} />
       <View pointerEvents="none" style={styles.ambientGlowTeal} />
