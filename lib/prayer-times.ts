@@ -63,3 +63,36 @@ export function createPrayerTimes(
     parameters,
   );
 }
+
+export type PrayerScheduleEntry = {
+  name: "Fajr" | "Sunrise" | "Dhuhr" | "Asr" | "Maghrib" | "Isha";
+  time: Date;
+  isPrayer: boolean;
+};
+
+export function getPrayerSchedule(
+  latitude: number,
+  longitude: number,
+  date: Date,
+  method: PrayerCalculationMethod,
+  madhab: AsrMadhab,
+  highLatitudeAdjustment: HighLatitudeAdjustment = "middleOfTheNight",
+): PrayerScheduleEntry[] {
+  const times = createPrayerTimes(
+    latitude,
+    longitude,
+    date,
+    method,
+    madhab,
+    highLatitudeAdjustment,
+  );
+
+  return [
+    { name: "Fajr", time: times.fajr, isPrayer: true },
+    { name: "Sunrise", time: times.sunrise, isPrayer: false },
+    { name: "Dhuhr", time: times.dhuhr, isPrayer: true },
+    { name: "Asr", time: times.asr, isPrayer: true },
+    { name: "Maghrib", time: times.maghrib, isPrayer: true },
+    { name: "Isha", time: times.isha, isPrayer: true },
+  ];
+}
