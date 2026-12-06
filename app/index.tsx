@@ -36,7 +36,7 @@ const TEXT = "#F2EBDD";
 const MUTED = "#A7B8AD";
 const FAINT = "#70877B";
 const BORDER = "rgba(221,187,130,0.19)";
-const ARCH_PATH = "M0 118 C0 77 44 55 100 39 C158 22 213 8 250 0 C287 8 342 22 400 39 C456 55 500 77 500 118 L500 438 Q500 460 478 460 L22 460 Q0 460 0 438 Z";
+const ARCH_PATH = "M0 78 C0 48 52 28 116 14 C172 2 220 0 250 0 C280 0 328 2 384 14 C448 28 500 48 500 78 L500 278 Q500 300 478 300 L22 300 Q0 300 0 278 Z";
 
 const PRAYER_ICONS = {
   Fajr: "partly-sunny-outline",
@@ -82,13 +82,14 @@ function todayLabel(date: Date) {
 }
 
 function GeometricArch() {
-  const tiles = Array.from({ length: 30 }, (_, index) => ({
-    x: (index % 5) * 100,
-    y: Math.floor(index / 5) * 100,
+  const tileSize = 60;
+  const tiles = Array.from({ length: 10 * 6 }, (_, index) => ({
+    x: (index % 10) * tileSize,
+    y: Math.floor(index / 10) * tileSize,
   }));
-  const points = "50,5 57,32 82,18 68,43 95,50 68,57 82,82 57,68 50,95 43,68 18,82 32,57 5,50 32,43 18,18 43,32";
+  const points = "57,30 40,34 49,49 34,40 30,57 26,40 11,49 20,34 3,30 20,26 11,11 26,20 30,3 34,20 49,11 40,26";
   return (
-    <Svg pointerEvents="none" style={StyleSheet.absoluteFill} viewBox="0 0 500 460" preserveAspectRatio="none">
+    <Svg pointerEvents="none" style={StyleSheet.absoluteFill} viewBox="0 0 500 300" preserveAspectRatio="none">
       <Defs>
         <ClipPath id="prayerlock-arch-clip">
           <Path d={ARCH_PATH} />
@@ -103,23 +104,22 @@ function GeometricArch() {
             transform={`translate(${tile.x} ${tile.y})`}
             fill="none"
             stroke={GOLD}
-            strokeWidth={1.15}
+            strokeWidth={0.8}
             strokeOpacity={0.12}
           />
         ))}
-        <Path d="M250 0 V460 M0 230 H500" stroke={GOLD} strokeWidth={0.7} strokeOpacity={0.045} />
       </G>
     </Svg>
   );
 }
 
 function ProgressRing({ value }: { value: number }) {
-  const radius = 37;
+  const radius = 29;
   const circumference = 2 * Math.PI * radius;
   const progress = (Math.max(0, Math.min(5, value)) / 5) * circumference;
   return (
     <View style={styles.ringWrap}>
-      <Svg width={94} height={94} viewBox="0 0 94 94">
+      <Svg width={76} height={76} viewBox="0 0 94 94">
         <Circle cx="47" cy="47" r={radius} stroke="rgba(221,187,130,0.16)" strokeWidth="5" fill="none" />
         <Circle
           cx="47"
@@ -446,44 +446,44 @@ const styles = StyleSheet.create({
   dateText: { color: MUTED, fontSize: 11, fontWeight: "500" },
   locationPill: { flexDirection: "row", alignItems: "center", gap: 4, maxWidth: "48%" },
   locationText: { color: FAINT, fontSize: 10 },
-  hero: { height: 460, width: "100%", position: "relative", alignItems: "center" },
-  heroContent: { width: "100%", alignItems: "center", paddingHorizontal: 24, paddingTop: 32 },
-  greeting: { color: TEXT, fontSize: 23, fontWeight: "700", marginTop: 9, letterSpacing: -0.4 },
-  greetingSub: { color: MUTED, fontSize: 11, marginTop: 5, letterSpacing: 0.1 },
-  heroRule: { width: 48, height: 1, backgroundColor: "rgba(221,187,130,0.55)", marginTop: 20, marginBottom: 14 },
-  nextLabel: { color: GOLD, fontSize: 9, fontWeight: "800", letterSpacing: 2 },
-  nextPrayerArabic: { color: GOLD_BRIGHT, fontSize: 18, marginTop: 7, fontFamily: "Noto Naskh Arabic" },
-  nextPrayerName: { color: TEXT, fontSize: 33, lineHeight: 39, fontWeight: "800", marginTop: 1, letterSpacing: -0.7 },
-  countdownLabel: { color: MUTED, fontSize: 8, fontWeight: "800", letterSpacing: 1.8, marginTop: 14 },
-  countdownValue: { color: GOLD_BRIGHT, fontSize: 37, lineHeight: 46, fontWeight: "700", fontVariant: ["tabular-nums"], letterSpacing: 1.4, marginTop: 3 },
-  exactTime: { color: MUTED, fontSize: 11, marginTop: 5 },
-  setupHeading: { color: TEXT, fontSize: 23, fontWeight: "700", marginTop: 21, textAlign: "center" },
-  setupBody: { color: MUTED, fontSize: 12, lineHeight: 19, textAlign: "center", marginTop: 8, maxWidth: 275 },
-  setupButton: { backgroundColor: GOLD, minHeight: 43, paddingHorizontal: 17, borderRadius: 22, flexDirection: "row", alignItems: "center", gap: 9, marginTop: 17 },
+  hero: { height: 270, width: "100%", position: "relative", alignItems: "center" },
+  heroContent: { width: "100%", alignItems: "center", paddingHorizontal: 20, paddingTop: 13 },
+  greeting: { color: TEXT, fontSize: 21, lineHeight: 25, fontWeight: "600", marginTop: 4, letterSpacing: -0.35 },
+  greetingSub: { color: MUTED, fontSize: 13, lineHeight: 16, marginTop: 1, letterSpacing: 0 },
+  heroRule: { width: 40, height: 1, backgroundColor: "rgba(221,187,130,0.55)", marginTop: 10, marginBottom: 7 },
+  nextLabel: { color: GOLD, fontSize: 11, lineHeight: 14, fontWeight: "800", letterSpacing: 1.8, textAlign: "center" },
+  nextPrayerArabic: { color: GOLD_BRIGHT, fontSize: 15, marginTop: 2, fontFamily: "Noto Naskh Arabic" },
+  nextPrayerName: { color: TEXT, fontSize: 25, lineHeight: 29, fontWeight: "800", marginTop: 1, letterSpacing: -0.7 },
+  countdownLabel: { color: MUTED, fontSize: 8, fontWeight: "800", letterSpacing: 1.5, marginTop: 5 },
+  countdownValue: { color: GOLD_BRIGHT, fontSize: 29, lineHeight: 34, fontWeight: "700", fontVariant: ["tabular-nums"], letterSpacing: 1.4, marginTop: 3 },
+  exactTime: { color: MUTED, fontSize: 10, marginTop: 1 },
+  setupHeading: { color: TEXT, fontSize: 19, fontWeight: "700", marginTop: 12, textAlign: "center" },
+  setupBody: { color: MUTED, fontSize: 11, lineHeight: 16, textAlign: "center", marginTop: 8, maxWidth: 275 },
+  setupButton: { backgroundColor: GOLD, minHeight: 36, paddingHorizontal: 17, borderRadius: 22, flexDirection: "row", alignItems: "center", gap: 9, marginTop: 10 },
   setupButtonText: { color: BG, fontSize: 9, fontWeight: "900", letterSpacing: 0.8 },
   prayerStrip: { flexDirection: "row", gap: 6, width: "100%" },
-  prayerMiniCard: { flex: 1, minWidth: 0, minHeight: 86, borderRadius: 12, borderWidth: 1, borderColor: BORDER, backgroundColor: CARD, alignItems: "center", justifyContent: "center", paddingHorizontal: 2, paddingVertical: 9, gap: 5 },
+  prayerMiniCard: { flex: 1, minWidth: 0, minHeight: 70, borderRadius: 12, borderWidth: 1, borderColor: BORDER, backgroundColor: CARD, alignItems: "center", justifyContent: "center", paddingHorizontal: 1, paddingVertical: 6, gap: 3 },
   prayerMiniCardActive: { backgroundColor: GOLD, borderColor: GOLD },
-  prayerMiniName: { color: TEXT, fontSize: 10, fontWeight: "700" },
+  prayerMiniName: { color: TEXT, fontSize: 9, fontWeight: "700" },
   prayerMiniNameActive: { color: BG },
-  prayerMiniTime: { color: MUTED, fontSize: 9, fontVariant: ["tabular-nums"] },
+  prayerMiniTime: { color: MUTED, fontSize: 8, fontVariant: ["tabular-nums"] },
   prayerMiniTimeActive: { color: "#34483C", fontWeight: "700" },
   statsRow: { flexDirection: "row", gap: 10 },
-  statCard: { flex: 1, minWidth: 0, minHeight: 145, borderRadius: 15, backgroundColor: CARD, borderWidth: 1, borderColor: BORDER, padding: 12 },
+  statCard: { flex: 1, minWidth: 0, height: 116, borderRadius: 15, backgroundColor: CARD, borderWidth: 1, borderColor: BORDER, padding: 10 },
   statTitle: { color: MUTED, fontSize: 8, fontWeight: "800", letterSpacing: 1.05 },
-  statContent: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
-  ringWrap: { width: 94, height: 94, alignItems: "center", justifyContent: "center" },
+  statContent: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 2 },
+  ringWrap: { width: 76, height: 76, alignItems: "center", justifyContent: "center" },
   ringCenter: { position: "absolute", alignItems: "center", justifyContent: "center" },
-  ringValue: { color: TEXT, fontSize: 20, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  ringValue: { color: TEXT, fontSize: 17, fontWeight: "800", fontVariant: ["tabular-nums"] },
   ringTotal: { color: MUTED, fontSize: 11, fontWeight: "600" },
   statCopy: { flex: 1, alignItems: "center" },
   statMain: { color: TEXT, fontSize: 24, fontWeight: "800", fontVariant: ["tabular-nums"] },
   statCaption: { color: FAINT, fontSize: 9, lineHeight: 14, marginTop: 5 },
   streakContent: { flex: 1, justifyContent: "center", alignItems: "center", marginTop: 5 },
-  streakNumber: { color: TEXT, fontSize: 40, lineHeight: 47, fontWeight: "800", fontVariant: ["tabular-nums"], marginTop: 3 },
+  streakNumber: { color: TEXT, fontSize: 32, lineHeight: 36, fontWeight: "800", fontVariant: ["tabular-nums"], marginTop: 3 },
   streakDays: { color: GOLD, fontSize: 11, fontWeight: "700", marginTop: -1 },
-  quoteCard: { minHeight: 112, borderWidth: 1, borderColor: BORDER, borderRadius: 14, paddingHorizontal: 18, paddingVertical: 15, alignItems: "center", justifyContent: "center", gap: 9, backgroundColor: "rgba(16,42,35,0.28)" },
-  quoteText: { color: TEXT, fontSize: 14, lineHeight: 22, textAlign: "center", fontStyle: "italic", fontFamily: "Georgia" },
+  quoteCard: { minHeight: 82, borderWidth: 1, borderColor: BORDER, borderRadius: 14, paddingHorizontal: 15, paddingVertical: 9, alignItems: "center", justifyContent: "center", gap: 5, backgroundColor: "transparent" },
+  quoteText: { color: TEXT, fontSize: 12, lineHeight: 17, textAlign: "center", fontStyle: "italic", fontFamily: "Georgia" },
   quoteReference: { color: GOLD, fontSize: 8, fontWeight: "800", letterSpacing: 1.1, textAlign: "center" },
   tabBar: { minHeight: 65, borderTopWidth: 1, borderTopColor: BORDER, backgroundColor: "#0D241E", flexDirection: "row", alignItems: "center", justifyContent: "space-around", paddingHorizontal: 5, paddingTop: 7, paddingBottom: 4 },
   tabItem: { flex: 1, alignItems: "center", justifyContent: "center", gap: 4, minHeight: 49 },
