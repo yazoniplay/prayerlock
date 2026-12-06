@@ -227,7 +227,7 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.hero}>
-          <Svg pointerEvents="none" style={styles.heroArch} viewBox="0 0 1000 380" preserveAspectRatio="none">
+          <Svg pointerEvents="none" style={styles.heroArch} viewBox="0 -50 1000 430" preserveAspectRatio="none">
             <Path d="M0 42 C190 42 330 26 415 0 Q500 -42 585 0 C670 26 810 42 1000 42 L1000 360 Q1000 380 980 380 L20 380 Q0 380 0 360 Z" fill={C.green} stroke="rgba(226,193,138,0.42)" strokeWidth="2" />
           </Svg>
           <Svg pointerEvents="none" style={styles.heroPattern} viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice">
