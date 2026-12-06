@@ -7,6 +7,7 @@ import {
   Animated,
   Easing,
   Pressable,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -133,7 +134,15 @@ function TactilePressable({
   );
 }
 
-function ContentSurface({
+const WEB_GLASS_FILTER =
+  Platform.OS === "web"
+    ? ({
+        backdropFilter: "blur(28px) saturate(180%)",
+        WebkitBackdropFilter: "blur(28px) saturate(180%)",
+      } as object)
+    : undefined;
+
+function GlassSurface({
   children,
   style,
 }: {
@@ -142,18 +151,69 @@ function ContentSurface({
 }) {
   return (
     <View style={[styles.surfacePanel, style]}>
-      <BlurView intensity={34} tint="dark" style={StyleSheet.absoluteFill} />
+      <BlurView
+        intensity={Platform.OS === "web" ? 28 : 78}
+        tint="dark"
+        style={[StyleSheet.absoluteFill, WEB_GLASS_FILTER]}
+      />
       <LinearGradient
         colors={[
-          "rgba(213, 244, 224, 0.13)",
-          "rgba(103, 163, 128, 0.075)",
-          "rgba(5, 25, 18, 0.42)",
+          "rgba(255,255,255,0.22)",
+          "rgba(255,255,255,0.14)",
+          "rgba(255,255,255,0.055)",
         ]}
         locations={[0, 0.42, 1]}
+        start={{ x: 0.08, y: 0 }}
+        end={{ x: 0.92, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
+      <LinearGradient
+        pointerEvents="none"
+        colors={[
+          "rgba(255,255,255,0.26)",
+          "rgba(255,255,255,0.08)",
+          "rgba(255,255,255,0)",
+        ]}
+        locations={[0, 0.34, 1]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0.8 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <View pointerEvents="none" style={styles.surfaceSpotlight} />
       <View pointerEvents="none" style={styles.surfaceTopHighlight} />
       <View pointerEvents="none" style={styles.surfaceSideHighlight} />
+      <View pointerEvents="none" style={styles.surfaceBottomHighlight} />
+      {children}
+    </View>
+  );
+}
+
+function GlassInset({
+  children,
+  style,
+}: {
+  children: React.ReactNode;
+  style?: object;
+}) {
+  return (
+    <View style={[styles.glassInset, style]}>
+      <BlurView
+        intensity={Platform.OS === "web" ? 18 : 48}
+        tint="dark"
+        style={[StyleSheet.absoluteFill, WEB_GLASS_FILTER]}
+      />
+      <LinearGradient
+        colors={[
+          "rgba(255,255,255,0.20)",
+          "rgba(255,255,255,0.09)",
+          "rgba(255,255,255,0.035)",
+        ]}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <View pointerEvents="none" style={styles.glassInsetTop} />
+      <View pointerEvents="none" style={styles.glassInsetBottom} />
       {children}
     </View>
   );
@@ -162,6 +222,45 @@ function ContentSurface({
 export default function HomeScreen() {
   const reduced = useMotionPreference();
   const [showInfo, setShowInfo] = useState(false);
+  const ambient = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (reduced) {
+      ambient.setValue(0);
+      return;
+    }
+    const drift = Animated.loop(
+      Animated.sequence([
+        Animated.timing(ambient, {
+          toValue: 1,
+          duration: 26000,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+        Animated.timing(ambient, {
+          toValue: 0,
+          duration: 26000,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    drift.start();
+    return () => drift.stop();
+  }, [ambient, reduced]);
+
+  const ambientTop = {
+    transform: [
+      { translateX: ambient.interpolate({ inputRange: [0, 1], outputRange: [0, 72] }) },
+      { translateY: ambient.interpolate({ inputRange: [0, 1], outputRange: [0, 36] }) },
+    ],
+  };
+  const ambientBottom = {
+    transform: [
+      { translateX: ambient.interpolate({ inputRange: [0, 1], outputRange: [0, -58] }) },
+      { translateY: ambient.interpolate({ inputRange: [0, 1], outputRange: [0, -42] }) },
+    ],
+  };
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -171,8 +270,9 @@ export default function HomeScreen() {
         locations={[0, 0.28, 0.72, 1]}
         style={StyleSheet.absoluteFill}
       />
-      <View pointerEvents="none" style={styles.ambientGlowTop} />
-      <View pointerEvents="none" style={styles.ambientGlowBottom} />
+      <Animated.View pointerEvents="none" style={[styles.ambientGlowTop, ambientTop]} />
+      <Animated.View pointerEvents="none" style={[styles.ambientGlowBottom, ambientBottom]} />
+      <View pointerEvents="none" style={styles.ambientGlowCenter} />
 
       <View style={styles.page}>
         <MotionSection delay={40} reduced={reduced}>
@@ -194,10 +294,10 @@ export default function HomeScreen() {
               </View>
             </View>
             <View style={styles.headerActions}>
-              <View style={styles.headerBadge}>
+              <GlassInset style={styles.headerBadge}>
                 <View style={styles.headerBadgeDot} />
                 <Text style={styles.headerBadgeText}>BETA EXPERIENCE</Text>
-              </View>
+              </GlassInset>
               <TactilePressable
                 accessibilityLabel="About PrayerLock"
                 onPress={() => setShowInfo(true)}
@@ -239,7 +339,7 @@ export default function HomeScreen() {
           </MotionSection>
 
           <MotionSection delay={210} reduced={reduced}>
-            <ContentSurface style={styles.hero}>
+            <GlassSurface style={styles.hero}>
               <View style={styles.heroLight} />
               <View style={styles.heroTopline}>
                 <View style={styles.heroEyebrow}>
@@ -259,12 +359,12 @@ export default function HomeScreen() {
               </View>
 
               <View style={styles.heroFoot}>
-                <View style={styles.heroFootIcon}>
+                <GlassInset style={styles.heroFootIcon}>
                   <Ionicons name="heart-outline" size={17} color={C.gold} />
                 </View>
                 <Text style={styles.heroFootText}>Designed around intention, not pressure.</Text>
               </View>
-            </ContentSurface>
+            </GlassSurface>
           </MotionSection>
 
           <MotionSection delay={300} reduced={reduced}>
@@ -273,15 +373,15 @@ export default function HomeScreen() {
                 <Text style={styles.sectionKicker}>STAY CONNECTED</Text>
                 <Text style={styles.sectionTitle}>Your prayer times</Text>
               </View>
-              <View style={styles.locationChip}>
+              <GlassInset style={styles.locationChip}>
                 <Ionicons name="location-outline" size={14} color={C.mint} />
                 <Text style={styles.locationChipText}>LOCATION NEEDED</Text>
-              </View>
+              </GlassInset>
             </View>
 
-            <ContentSurface style={styles.prayerPanel}>
+            <GlassSurface style={styles.prayerPanel}>
               <View style={styles.prayerPanelTop}>
-                <View style={styles.prayerIconLarge}>
+                <GlassInset style={styles.prayerIconLarge}>
                   <Ionicons name="time-outline" size={23} color={C.gold} />
                 </View>
                 <View style={styles.prayerPanelCopy}>
@@ -294,7 +394,7 @@ export default function HomeScreen() {
               </View>
               <View style={styles.prayerPanelDivider} />
               <View style={styles.prayerEmptyState}>
-                <View style={styles.prayerEmptyIcon}>
+                <GlassInset style={styles.prayerEmptyIcon}>
                   <Ionicons name="navigate-outline" size={17} color={C.mint} />
                 </View>
                 <Text style={styles.prayerEmptyText}>
@@ -307,7 +407,7 @@ export default function HomeScreen() {
                   Your location will only be used to calculate prayer times.
                 </Text>
               </View>
-            </ContentSurface>
+            </GlassSurface>
           </MotionSection>
 
           <MotionSection delay={390} reduced={reduced}>
@@ -316,13 +416,13 @@ export default function HomeScreen() {
                 <Text style={styles.sectionKicker}>THE MAIN COMMITMENT</Text>
                 <Text style={styles.sectionTitle}>PrayerLock mode</Text>
               </View>
-              <View style={styles.comingBadge}>
+              <GlassInset style={styles.comingBadge}>
                 <Text style={styles.comingBadgeText}>IN DEVELOPMENT</Text>
-              </View>
+              </GlassInset>
             </View>
 
-            <ContentSurface style={styles.lockPanel}>
-              <View style={styles.lockArtwork}>
+            <GlassSurface style={styles.lockPanel}>
+              <GlassInset style={styles.lockArtwork}>
                 <LinearGradient
                   colors={["rgba(227,197,138,0.25)", "rgba(227,197,138,0.035)"]}
                   style={StyleSheet.absoluteFill}
@@ -343,12 +443,12 @@ export default function HomeScreen() {
                   <Text style={styles.lockStatusText}>NOT AVAILABLE YET</Text>
                 </View>
               </View>
-            </ContentSurface>
+            </GlassSurface>
           </MotionSection>
 
           <MotionSection delay={470} reduced={reduced}>
-            <ContentSurface style={styles.promisePanel}>
-              <View style={styles.promiseIcon}>
+            <GlassSurface style={styles.promisePanel}>
+              <GlassInset style={styles.promiseIcon}>
                 <Ionicons name="flower-outline" size={20} color={C.mint} />
               </View>
               <View style={styles.promiseCopy}>
@@ -358,7 +458,7 @@ export default function HomeScreen() {
                   will be sourced and checked before they appear here.
                 </Text>
               </View>
-            </ContentSurface>
+            </GlassSurface>
           </MotionSection>
 
           <MotionSection delay={540} reduced={reduced}>
@@ -379,8 +479,8 @@ export default function HomeScreen() {
             onPress={() => setShowInfo(false)}
             style={StyleSheet.absoluteFill}
           />
-          <ContentSurface style={styles.infoCard}>
-            <View style={styles.infoIcon}>
+          <GlassSurface style={styles.infoCard}>
+            <GlassInset style={styles.infoIcon}>
               <Ionicons name="information-circle-outline" size={22} color={C.gold} />
             </View>
             <Text style={styles.infoTitle}>PrayerLock is being built.</Text>
@@ -395,7 +495,7 @@ export default function HomeScreen() {
             >
               <Text style={styles.infoButtonText}>Understood</Text>
             </TactilePressable>
-          </ContentSurface>
+          </GlassSurface>
         </View>
       ) : null}
     </SafeAreaView>
@@ -427,9 +527,9 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: "row", alignItems: "center", gap: 9 },
   headerInfoButton: {
     width: 38, height: 38, borderRadius: 14, overflow: "hidden",
-    borderWidth: 1, borderColor: "rgba(235,249,239,0.46)",
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.62)",
     alignItems: "center", justifyContent: "center",
-    backgroundColor: "rgba(211,238,222,0.12)",
+    backgroundColor: "rgba(255,255,255,0.14)",
     shadowColor: "#B7E4CF", shadowOpacity: 0.18, shadowRadius: 13,
     shadowOffset: { width: 0, height: 3 }, elevation: 8,
   },
@@ -449,8 +549,8 @@ const styles = StyleSheet.create({
   },
   headerBadge: {
     flexDirection: "row", alignItems: "center", gap: 7,
-    borderWidth: 1, borderColor: "rgba(227,197,138,0.24)",
-    backgroundColor: "rgba(227,197,138,0.07)", borderRadius: 30,
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.24)",
+    backgroundColor: "rgba(255,255,255,0.09)", borderRadius: 30,
     paddingHorizontal: 10, paddingVertical: 7,
   },
   headerBadgeDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: C.gold },
@@ -460,19 +560,42 @@ const styles = StyleSheet.create({
   greeting: { color: C.ivory, fontSize: 31, fontWeight: "600", letterSpacing: -1.05 },
   subtitle: { color: C.muted, fontSize: 13, marginTop: 8, lineHeight: 20 },
   surfacePanel: {
-    overflow: "hidden", borderRadius: 26, borderWidth: 1,
-    borderColor: "rgba(226,249,235,0.22)",
-    backgroundColor: "rgba(15,48,36,0.34)",
-    shadowColor: "#000000", shadowOpacity: 0.30, shadowRadius: 28,
-    shadowOffset: { width: 0, height: 16 }, elevation: 10,
+    overflow: "hidden", borderRadius: 22, borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.30)",
+    backgroundColor: "rgba(255,255,255,0.12)",
+    shadowColor: "#000000", shadowOpacity: 0.34, shadowRadius: 24,
+    shadowOffset: { width: 0, height: 18 }, elevation: 12,
+  },
+  surfaceSpotlight: {
+    position: "absolute", top: -155, left: -125, width: 360, height: 260,
+    borderRadius: 180, backgroundColor: "rgba(255,255,255,0.075)",
   },
   surfaceTopHighlight: {
-    position: "absolute", top: 0, left: 18, right: 18, height: 1,
-    backgroundColor: "rgba(255,255,255,0.42)",
+    position: "absolute", top: 0, left: 16, right: 16, height: 1,
+    backgroundColor: "rgba(255,255,255,0.72)",
   },
   surfaceSideHighlight: {
-    position: "absolute", top: 14, right: 0, bottom: 14, width: 1,
-    backgroundColor: "rgba(226,249,235,0.10)",
+    position: "absolute", top: 16, right: 0, bottom: 16, width: 1,
+    backgroundColor: "rgba(255,255,255,0.18)",
+  },
+  surfaceBottomHighlight: {
+    position: "absolute", left: 18, right: 18, bottom: 0, height: 1,
+    backgroundColor: "rgba(255,255,255,0.10)",
+  },
+  glassInset: {
+    overflow: "hidden", borderRadius: 14, borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.24)",
+    backgroundColor: "rgba(255,255,255,0.10)",
+    shadowColor: "#000000", shadowOpacity: 0.16, shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 }, elevation: 4,
+  },
+  glassInsetTop: {
+    position: "absolute", top: 0, left: 7, right: 7, height: 1,
+    backgroundColor: "rgba(255,255,255,0.56)",
+  },
+  glassInsetBottom: {
+    position: "absolute", left: 8, right: 8, bottom: 0, height: 1,
+    backgroundColor: "rgba(255,255,255,0.12)",
   },
   hero: { minHeight: 340, padding: 23, marginBottom: 31 },
   heroLight: {
@@ -492,29 +615,29 @@ const styles = StyleSheet.create({
     marginTop: 25, paddingTop: 15, borderTopWidth: 1, borderTopColor: "rgba(222,244,230,0.13)",
     flexDirection: "row", alignItems: "center", gap: 10,
   },
-  heroFootIcon: { width: 30, height: 30, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(227,197,138,0.11)" },
+  heroFootIcon: { width: 30, height: 30, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.12)" },
   heroFootText: { color: "#B7CBBE", fontSize: 10 },
   sectionHeadingRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 13 },
   sectionKicker: { color: C.gold, fontSize: 8, letterSpacing: 1.8, fontWeight: "700", marginBottom: 5 },
   sectionTitle: { color: C.ivory, fontSize: 19, fontWeight: "600", letterSpacing: -0.35 },
-  locationChip: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 20, paddingHorizontal: 9, paddingVertical: 7, backgroundColor: "rgba(183,228,207,0.08)", borderWidth: 1, borderColor: "rgba(183,228,207,0.13)" },
+  locationChip: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 20, paddingHorizontal: 9, paddingVertical: 7, backgroundColor: "rgba(255,255,255,0.10)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)" },
   locationChipText: { color: C.mint, fontSize: 7, fontWeight: "700", letterSpacing: 0.9 },
   prayerPanel: { padding: 18, marginBottom: 30 },
   prayerPanelTop: { flexDirection: "row", alignItems: "center", gap: 14 },
-  prayerIconLarge: { width: 48, height: 48, borderRadius: 16, borderWidth: 1, borderColor: "rgba(227,197,138,0.22)", backgroundColor: "rgba(227,197,138,0.10)", alignItems: "center", justifyContent: "center" },
+  prayerIconLarge: { width: 48, height: 48, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.24)", backgroundColor: "rgba(255,255,255,0.12)", alignItems: "center", justifyContent: "center" },
   prayerPanelCopy: { flex: 1 },
   prayerPanelTitle: { color: C.ivory, fontSize: 14, fontWeight: "600" },
   prayerPanelDescription: { color: C.muted, fontSize: 10, lineHeight: 16, marginTop: 5 },
   prayerPanelDivider: { height: 1, backgroundColor: C.line, marginVertical: 17 },
   prayerEmptyState: { flexDirection: "row", alignItems: "center", gap: 10 },
-  prayerEmptyIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: "rgba(183,228,207,0.09)", alignItems: "center", justifyContent: "center" },
+  prayerEmptyIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.11)", alignItems: "center", justifyContent: "center" },
   prayerEmptyText: { color: "#D2E2D8", fontSize: 11, flex: 1 },
   setupNotice: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 15 },
   setupNoticeText: { color: "#91A99A", fontSize: 9, flex: 1, lineHeight: 14 },
-  comingBadge: { borderRadius: 20, paddingHorizontal: 9, paddingVertical: 6, backgroundColor: "rgba(227,197,138,0.08)", borderWidth: 1, borderColor: "rgba(227,197,138,0.17)" },
+  comingBadge: { borderRadius: 20, paddingHorizontal: 9, paddingVertical: 6, backgroundColor: "rgba(255,255,255,0.09)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)" },
   comingBadgeText: { color: C.gold, fontSize: 7, fontWeight: "700", letterSpacing: 0.9 },
   lockPanel: { padding: 19, flexDirection: "row", alignItems: "center", gap: 17, marginBottom: 25 },
-  lockArtwork: { width: 86, height: 96, borderRadius: 23, borderWidth: 1, borderColor: "rgba(227,197,138,0.22)", backgroundColor: "rgba(227,197,138,0.07)", alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  lockArtwork: { width: 86, height: 96, borderRadius: 23, borderWidth: 1, borderColor: "rgba(227,197,138,0.22)", backgroundColor: "rgba(255,255,255,0.10)", alignItems: "center", justifyContent: "center", overflow: "hidden" },
   lockRingOuter: { position: "absolute", width: 72, height: 72, borderRadius: 36, borderWidth: 1, borderColor: "rgba(227,197,138,0.24)" },
   lockRingInner: { position: "absolute", width: 53, height: 53, borderRadius: 27, borderWidth: 1, borderColor: "rgba(183,228,207,0.18)" },
   lockContent: { flex: 1 },
@@ -534,11 +657,12 @@ const styles = StyleSheet.create({
   footerCaption: { color: "#718C7D", fontSize: 8, letterSpacing: 1.8, marginTop: 10 },
   infoOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(1,10,7,0.72)", alignItems: "center", justifyContent: "center", padding: 24 },
   infoCard: { width: "100%", maxWidth: 390, padding: 22, borderRadius: 24 },
-  infoIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: "rgba(227,197,138,0.10)", alignItems: "center", justifyContent: "center", marginBottom: 15 },
+  infoIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.12)", alignItems: "center", justifyContent: "center", marginBottom: 15 },
   infoTitle: { color: C.ivory, fontSize: 19, fontWeight: "600" },
   infoBody: { color: C.muted, fontSize: 12, lineHeight: 19, marginTop: 9 },
-  infoButton: { backgroundColor: "#DCC18A", borderRadius: 13, alignItems: "center", paddingVertical: 13, marginTop: 20 },
-  infoButtonText: { color: "#17372A", fontSize: 12, fontWeight: "700" },
-  ambientGlowTop: { position: "absolute", top: 40, right: -150, width: 340, height: 340, borderRadius: 170, backgroundColor: "rgba(67,154,111,0.10)" },
-  ambientGlowBottom: { position: "absolute", bottom: 40, left: -180, width: 360, height: 360, borderRadius: 180, backgroundColor: "rgba(42,112,81,0.10)" },
+  infoButton: { backgroundColor: "rgba(227,197,138,0.24)", borderRadius: 13, alignItems: "center", paddingVertical: 13, marginTop: 20 },
+  infoButtonText: { color: C.ivory, fontSize: 12, fontWeight: "700" },
+  ambientGlowTop: { position: "absolute", top: -90, right: -170, width: 480, height: 480, borderRadius: 240, backgroundColor: "rgba(76,173,136,0.23)", shadowColor: "#7DE0B5", shadowOpacity: 0.38, shadowRadius: 100 },
+  ambientGlowBottom: { position: "absolute", bottom: -140, left: -170, width: 440, height: 440, borderRadius: 220, backgroundColor: "rgba(68,139,145,0.19)", shadowColor: "#7FC9CF", shadowOpacity: 0.32, shadowRadius: 100 },
+  ambientGlowCenter: { position: "absolute", top: "38%", left: "30%", width: 300, height: 300, borderRadius: 150, backgroundColor: "rgba(207,173,115,0.10)" },
 });
