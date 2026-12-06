@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Platform,
   Pressable,
@@ -29,11 +29,11 @@ const prayers = [
   { name: "Fajr", time: "05:18", icon: "moon-outline" as const },
   { name: "Dhuhr", time: "12:07", icon: "sunny-outline" as const },
   { name: "Asr", time: "14:36", icon: "partly-sunny-outline" as const },
-  { name: "Maghrib", time: "16:12", icon: "sunset-outline" as const },
+  { name: "Maghrib", time: "16:12", icon: "sunny-outline" as const },
   { name: "Isha", time: "18:03", icon: "moon" as const },
 ];
 
-function GlassCard({ children, style }: { children: React.ReactNode; style?: object }) {
+function GlassCard({ children, style }: { children: ReactNode; style?: object }) {
   return (
     <View style={[styles.glassShell, style]}>
       {Platform.OS !== "web" ? (
