@@ -39,7 +39,7 @@ const BORDER = "rgba(221,187,130,0.19)";
 const ARCH_PATH = "M0 118 C0 77 44 55 100 39 C158 22 213 8 250 0 C287 8 342 22 400 39 C456 55 500 77 500 118 L500 438 Q500 460 478 460 L22 460 Q0 460 0 438 Z";
 
 const PRAYER_ICONS = {
-  Fajr: "sunrise-outline",
+  Fajr: "partly-sunny-outline",
   Dhuhr: "sunny-outline",
   Asr: "partly-sunny-outline",
   Maghrib: "sunset-outline",
