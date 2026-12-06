@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AccessibilityInfo, Animated } from "react-native";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Link, useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -28,6 +29,35 @@ const C = {
   muted: "#A6BDB0",
   line: "rgba(224,245,232,0.13)",
 };
+
+function PrayerBead({ checked, busy }: { checked: boolean; busy: boolean }) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const fill = useRef(new Animated.Value(checked ? 1 : 0)).current;
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    let active = true;
+    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => { if (active) setReduceMotion(enabled); }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
+    if (reduceMotion) {
+      scale.setValue(1);
+      fill.setValue(checked ? 1 : 0);
+      return;
+    }
+    Animated.parallel([
+      Animated.spring(scale, { toValue: checked ? 1 : 0.96, speed: 24, bounciness: checked ? 7 : 0, useNativeDriver: true }),
+      Animated.timing(fill, { toValue: checked ? 1 : 0, duration: 180, useNativeDriver: false }),
+    ]).start();
+  }, [checked, fill, reduceMotion, scale]);
+  const backgroundColor = fill.interpolate({ inputRange: [0, 1], outputRange: ["#12382D", "#D9B77A"] });
+  const borderColor = fill.interpolate({ inputRange: [0, 1], outputRange: ["rgba(224,245,232,0.18)", "#D9B77A"] });
+  return (
+    <Animated.View style={[styles.prayerSymbol, { backgroundColor, borderColor, transform: [{ scale }] }]}>
+      {busy ? <ActivityIndicator size="small" color={checked ? C.night : C.muted} /> : <Ionicons name={checked ? "checkmark" : "ellipse-outline"} size={18} color={checked ? C.night : C.muted} />}
+    </Animated.View>
+  );
+}
 
 function arabicPrayerName(name: string) { switch (name) { case "Fajr": return "الفجر"; case "Dhuhr": return "الظهر"; case "Asr": return "العصر"; case "Maghrib": return "المغرب"; case "Isha": return "العشاء"; default: return ""; } }
 
@@ -174,9 +204,7 @@ export default function TrackImproveScreen() {
                   onPress={() => togglePrayer(prayer)}
                   style={[styles.prayerRow, index === PRAYER_NAMES.length - 1 && styles.lastPrayerRow]}
                 >
-                  <View style={[styles.prayerSymbol, checked && styles.prayerSymbolChecked]}>
-                    {busy ? <ActivityIndicator size="small" color={C.night} /> : <Ionicons name={checked ? "checkmark" : "ellipse-outline"} size={18} color={checked ? C.night : C.muted} />}
-                  </View>
+                  <PrayerBead checked={checked} busy={busy} />
                   <View style={styles.prayerNameCopy}><Text style={styles.prayerArabic}>{arabicPrayerName(prayer)}</Text><Text style={[styles.prayerName, checked && styles.prayerNameChecked]}>{prayer}</Text></View>
                   <Text style={[styles.prayerStatus, checked && styles.prayerStatusChecked]}>{checked ? "PRAYED" : "NOT LOGGED"}</Text>
                   <Ionicons name="chevron-forward" size={15} color="#789285" />
