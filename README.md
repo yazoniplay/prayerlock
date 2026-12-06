@@ -26,16 +26,18 @@ The defining feature is **PrayerLock Mode**: a user-configured Android restricti
 - Foreground-only location permission; no background location permission is requested.
 - Prayer preferences persist locally on the device (coordinates, location label, method, madhab and high-latitude rule).
 - Dashboard reads the saved settings and displays the actual daily schedule, next prayer and a live countdown.
-- Dashboard refreshes its saved prayer settings when returning from the prayer-times screen.
+- Dashboard refreshes saved prayer settings and the daily prayer log when returning to the home screen.
+- Private, device-local prayer tracking with manual post-prayer check-ins.
+- Track & Improve screen with selectable recent days, a five-prayer daily checklist, month-to-date completion and a full-day consistency streak.
+- Home dashboard progress is calculated from the actual local prayer log.
 
 ## Not implemented yet
 
-- Persistent settings and location preferences.
 - Mosque-specific offsets and verified local prayer-time comparisons.
 - Quran corpus, translations, audio and search.
 - Hadith and adhkar libraries.
 - Qibla compass and Islamic calendar.
-- Prayer tracking, reminders and notifications.
+- Prayer reminders and notifications.
 - Android PrayerLock enforcement engine, camera accountability flow and recovery controls.
 - Accounts, cloud sync and AI.
 
