@@ -47,7 +47,7 @@ export function AnimatedScreen({ children }: { children: ReactNode }) {
       style={{
         flex: 1,
         opacity: progress,
-        transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [5, 0] }) }],
+        transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }],
       }}
     >
       {children}
