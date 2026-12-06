@@ -151,6 +151,7 @@ function GlassSurface({
 }) {
   return (
     <View style={styles.surfaceFrame}>
+      <View style={styles.surfaceBorderClip}>
       <LinearGradient
         pointerEvents="none"
         colors={[
@@ -198,6 +199,7 @@ function GlassSurface({
         <View pointerEvents="none" style={styles.glassNoise} />
         {children}
       </View>
+      </View>
     </View>
   );
 }
@@ -211,6 +213,7 @@ function GlassInset({
 }) {
   return (
     <View style={styles.insetFrame}>
+      <View style={styles.insetBorderClip}>
       <LinearGradient
         pointerEvents="none"
         colors={[
@@ -244,6 +247,7 @@ function GlassInset({
         <View pointerEvents="none" style={styles.glassInsetBottom} />
         <View pointerEvents="none" style={styles.glassNoise} />
         {children}
+      </View>
       </View>
     </View>
   );
@@ -607,9 +611,12 @@ const styles = StyleSheet.create({
   greeting: { color: C.ivory, fontSize: 31, fontWeight: "600", letterSpacing: -1.05 },
   subtitle: { color: C.muted, fontSize: 13, marginTop: 8, lineHeight: 20 },
   surfaceFrame: {
-    borderRadius: 27, padding: 1, marginBottom: 0,
+    borderRadius: 27,
     shadowColor: "#000000", shadowOpacity: 0.42, shadowRadius: 34,
     shadowOffset: { width: 0, height: 22 }, elevation: 14,
+  },
+  surfaceBorderClip: {
+    borderRadius: 27, overflow: "hidden", padding: 1,
   },
   surfacePanel: {
     overflow: "hidden", borderRadius: 26,
@@ -628,9 +635,12 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(117,229,177,0.20)",
   },
   insetFrame: {
-    borderRadius: 17, padding: 1,
+    borderRadius: 17,
     shadowColor: "#000000", shadowOpacity: 0.32, shadowRadius: 18,
     shadowOffset: { width: 0, height: 9 }, elevation: 7,
+  },
+  insetBorderClip: {
+    borderRadius: 17, overflow: "hidden", padding: 1,
   },
   glassInset: {
     overflow: "hidden", borderRadius: 16,
