@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   ActivityIndicator,
@@ -14,7 +14,7 @@ import {
 import { Link, useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path, Polygon } from "react-native-svg";
-import { Animated, AccessibilityInfo, useRef } from "react-native";
+import { Animated, AccessibilityInfo } from "react-native";
 import { AnimatedScreen } from "../components/AnimatedScreen";
 import { getPrayerSchedule, type PrayerScheduleEntry } from "../lib/prayer-times";
 import { loadPrayerPreferences, type PrayerPreferences } from "../lib/prayer-preferences";
@@ -63,6 +63,27 @@ function methodLabel(method: PrayerPreferences["method"]) {
 
 function SectionTitle({ title, detail, rowStyle, titleStyle, detailStyle }: { title: string; detail?: string; rowStyle: any; titleStyle: any; detailStyle: any }) {
   return <View style={rowStyle}><Text style={titleStyle}>{title}</Text>{detail ? <Text style={detailStyle}>{detail}</Text> : null}</View>;
+}
+
+function CountUp({ value, suffix = "", style }: { value: number; suffix?: string; style: any }) {
+  const progress = useRef(new Animated.Value(0)).current;
+  const [shown, setShown] = useState(0);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    let active = true;
+    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => { if (active) setReduceMotion(enabled); }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
+    const listener = progress.addListener(({ value: current }) => setShown(Math.round(current)));
+    if (reduceMotion) {
+      progress.setValue(value);
+    } else {
+      Animated.spring(progress, { toValue: value, speed: 16, bounciness: 1, useNativeDriver: false }).start();
+    }
+    return () => progress.removeListener(listener);
+  }, [progress, reduceMotion, value]);
+  return <Text style={style}>{shown}{suffix}</Text>;
 }
 
 function MotionText({ value, style }: { value: string; style: any }) {
@@ -350,13 +371,13 @@ export default function HomeScreen() {
               <View style={styles.statsGrid}>
                 <View style={styles.statCard}>
                   <View style={styles.statIcon}><Ionicons name="moon-outline" size={18} color="#B98743" /></View>
-                  <Text style={styles.statValue}>{loading ? "—" : streak}</Text>
+                  {loading ? <Text style={styles.statValue}>—</Text> : <CountUp value={streak} style={styles.statValue} />}
                   <Text style={styles.statLabel}>FULL-DAY STREAK</Text>
                   <Text style={styles.statHint}>Days with all five logged</Text>
                 </View>
                 <View style={styles.statCard}>
                   <View style={styles.statIcon}><Ionicons name="calendar-outline" size={18} color={C.green2} /></View>
-                  <Text style={styles.statValue}>{loading ? "—" : `${monthCompletion}%`}</Text>
+                  {loading ? <Text style={styles.statValue}>—</Text> : <CountUp value={monthCompletion} suffix="%" style={styles.statValue} />}
                   <Text style={styles.statLabel}>THIS MONTH</Text>
                   <Text style={styles.statHint}>Prayers logged so far</Text>
                 </View>
@@ -368,11 +389,11 @@ export default function HomeScreen() {
               <View style={styles.weekCard}>
                 <View style={styles.weekSummary}>
                   <View>
-                    <Text style={styles.weekCount}>{weekLogged}<Text style={styles.weekOutOf}> / 35</Text></Text>
+                    <View style={{ flexDirection: "row", alignItems: "baseline" }}><CountUp value={weekLogged} style={styles.weekCount} /><Text style={styles.weekOutOf}> / 35</Text></View>
                     <Text style={styles.weekCaption}>prayers logged this week</Text>
                   </View>
                   <View style={styles.weekRateWrap}>
-                    <Text style={styles.weekRate}>{weekPercentage}%</Text>
+                    <CountUp value={weekPercentage} suffix="%" style={styles.weekRate} />
                     <Text style={styles.weekRateLabel}>OF THE WEEK</Text>
                   </View>
                 </View>
