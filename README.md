@@ -24,7 +24,9 @@ The defining feature is **PrayerLock Mode**: a user-configured Android restricti
 - Location-aware prayer-time setup for Android and secure web contexts.
 - On-device prayer calculations with selectable calculation method, Asr madhab and high-latitude adjustment.
 - Foreground-only location permission; no background location permission is requested.
-- Next-prayer indicator and live countdown while the prayer-times screen is open.
+- Prayer preferences persist locally on the device (coordinates, location label, method, madhab and high-latitude rule).
+- Dashboard reads the saved settings and displays the actual daily schedule, next prayer and a live countdown.
+- Dashboard refreshes its saved prayer settings when returning from the prayer-times screen.
 
 ## Not implemented yet
 
