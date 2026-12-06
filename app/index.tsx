@@ -323,7 +323,7 @@ export default function HomeScreen() {
               <SectionTitle title="Your consistency" detail="From your prayer log" rowStyle={styles.sectionTitleRow} titleStyle={styles.sectionTitle} detailStyle={styles.sectionDetail} />
               <View style={styles.statsGrid}>
                 <View style={styles.statCard}>
-                  <View style={styles.statIcon}><Ionicons name="flame-outline" size={18} color="#B98743" /></View>
+                  <View style={styles.statIcon}><Ionicons name="moon-outline" size={18} color="#B98743" /></View>
                   <Text style={styles.statValue}>{loading ? "—" : streak}</Text>
                   <Text style={styles.statLabel}>FULL-DAY STREAK</Text>
                   <Text style={styles.statHint}>Days with all five logged</Text>
@@ -387,7 +387,7 @@ export default function HomeScreen() {
                 <View style={styles.quickDivider} />
                 <Link href="/track-improve" asChild>
                   <Pressable accessibilityRole="button" style={styles.quickRow}>
-                    <View style={styles.quickIcon}><Ionicons name="stats-chart-outline" size={19} color={C.green} /></View>
+                    <View style={styles.quickIcon}><Ionicons name="footsteps-outline" size={19} color={C.green} /></View>
                     <View style={styles.quickCopy}>
                       <Text style={styles.quickTitle}>Track & improve</Text>
                       <Text style={styles.quickDescription}>Review your daily and monthly records</Text>
