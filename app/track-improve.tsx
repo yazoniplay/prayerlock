@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Link, useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -52,20 +52,6 @@ export default function TrackImproveScreen() {
   const [loading, setLoading] = useState(true);
   const [savingPrayer, setSavingPrayer] = useState<PrayerName | null>(null);
   const [error, setError] = useState("");
-
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const [log, entries] = await Promise.all([getPrayerLog(selectedDate), getPrayerHistory()]);
-      setSelectedLog(log);
-      setHistory(entries);
-    } catch {
-      setError("Your prayer log could not be loaded on this device.");
-    } finally {
-      setLoading(false);
-    }
-  }, [selectedDate]);
 
   useFocusEffect(useCallback(() => {
     let active = true;
@@ -246,7 +232,7 @@ const styles = StyleSheet.create({
   statLabel: { color: C.muted, fontSize: 8, fontWeight: "800", letterSpacing: 1.05, marginTop: 4 },
   sectionHeading: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 12 },
   sectionKicker: { color: C.gold, fontSize: 8, letterSpacing: 1.7, fontWeight: "800", marginBottom: 5 },
-  sectionTitle: { color: C.ivory, fontSize: 19, fontWeight: "650" },
+  sectionTitle: { color: C.ivory, fontSize: 19, fontWeight: "600" },
   count: { color: C.mint, fontSize: 16, fontWeight: "700" },
   panel: { padding: 18, borderRadius: 24, backgroundColor: "rgba(255,255,255,0.055)", borderWidth: 1, borderColor: C.line, marginBottom: 25 },
   weekStrip: { flexDirection: "row", gap: 5, justifyContent: "space-between" },
