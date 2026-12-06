@@ -76,6 +76,8 @@ function getPrayerRows(coordinates: Coordinates, date: Date, method: MethodKey, 
   );
 }
 
+function arabicPrayerName(name: string) { switch (name) { case "Fajr": return "الفجر"; case "Dhuhr": return "الظهر"; case "Asr": return "العصر"; case "Maghrib": return "المغرب"; case "Isha": return "العشاء"; default: return ""; } }
+
 export default function PrayerTimesScreen() {
   const [coordinates, setCoordinates] = useState<Coordinates | null>(null);
   const [area, setArea] = useState("Location not connected");
@@ -277,6 +279,7 @@ export default function PrayerTimesScreen() {
                   <View key={row.name} style={[styles.prayerRow, isNext && styles.prayerRowActive]}>
                     <View style={styles.prayerNameWrap}>
                       <View style={[styles.prayerDot, !row.isPrayer && styles.sunriseDot]} />
+                      <Text style={styles.prayerArabic}>{arabicPrayerName(row.name)}</Text>
                       <Text style={[styles.prayerName, isNext && styles.prayerNameActive]}>{row.name}</Text>
                       {!row.isPrayer ? <Text style={styles.sunriseLabel}>SUNRISE</Text> : null}
                     </View>
@@ -405,6 +408,7 @@ const styles = StyleSheet.create({
   prayerNameWrap: { flexDirection: "row", alignItems: "center", gap: 10 },
   prayerDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: COLORS.mint },
   sunriseDot: { backgroundColor: COLORS.gold },
+  prayerArabic: { color: COLORS.gold, fontSize: 15, fontFamily: "Noto Naskh Arabic" },
   prayerName: { color: "#D5E4DA", fontSize: 12, fontWeight: "600" },
   prayerNameActive: { color: COLORS.mint },
   sunriseLabel: { color: COLORS.muted, fontSize: 7, letterSpacing: 1.2, marginLeft: 2 },
