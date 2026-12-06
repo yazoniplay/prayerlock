@@ -176,13 +176,6 @@ export default function HomeScreen() {
       <StatusBar style="dark" />
       <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <View style={styles.brandLockup}>
-            <View style={styles.brandMark}><Ionicons name="moon" size={19} color={C.gold} /></View>
-            <View>
-              <Text style={styles.brandName}>PrayerLock</Text>
-              <Text style={styles.brandSub}>YOUR DAILY COMPANION</Text>
-            </View>
-          </View>
           <Link href="/prayer-times" asChild>
             <Pressable accessibilityRole="button" style={styles.settingsButton}>
               <Ionicons name="settings-outline" size={18} color={C.ink} />
