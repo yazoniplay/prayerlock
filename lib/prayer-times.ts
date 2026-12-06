@@ -1,6 +1,7 @@
 import {
   CalculationMethod,
   Coordinates,
+  HighLatitudeRule,
   Madhab,
   PrayerTimes,
 } from "adhan";
@@ -15,12 +16,18 @@ export type PrayerCalculationMethod =
 
 export type AsrMadhab = "shafi" | "hanafi";
 
+export type HighLatitudeAdjustment =
+  | "middleOfTheNight"
+  | "seventhOfTheNight"
+  | "twilightAngle";
+
 export function createPrayerTimes(
   latitude: number,
   longitude: number,
   date: Date,
   method: PrayerCalculationMethod,
   madhab: AsrMadhab,
+  highLatitudeAdjustment: HighLatitudeAdjustment = "middleOfTheNight",
 ) {
   if (
     !Number.isFinite(latitude) ||
@@ -44,6 +51,11 @@ export function createPrayerTimes(
 
   const parameters = methods[method]();
   parameters.madhab = madhab === "hanafi" ? Madhab.Hanafi : Madhab.Shafi;
+  parameters.highLatitudeRule = {
+    middleOfTheNight: HighLatitudeRule.MiddleOfTheNight,
+    seventhOfTheNight: HighLatitudeRule.SeventhOfTheNight,
+    twilightAngle: HighLatitudeRule.TwilightAngle,
+  }[highLatitudeAdjustment];
 
   return new PrayerTimes(
     new Coordinates(latitude, longitude),
