@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { StatusBar } from "expo-status-bar";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Link, useFocusEffect } from "expo-router";
@@ -7,15 +8,15 @@ import { AnimatedScreen } from "../components/AnimatedScreen";
 import { loadPrayerPreferences, type PrayerPreferences } from "../lib/prayer-preferences";
 
 const C = {
-  page: "#F5F6F1",
-  white: "#FFFFFF",
-  ink: "#172B22",
-  muted: "#718078",
-  faint: "#A0AAA3",
+  page: "#0A1F1A",
+  white: "#102A23",
+  ink: "#F2EBDD",
+  muted: "#A7B8AD",
+  faint: "#71877B",
   green: "#174B37",
-  green2: "#236447",
-  pale: "#E8F1EA",
-  line: "#E7EBE6",
+  green2: "#D9B77A",
+  pale: "#18382D",
+  line: "rgba(224,205,166,0.16)",
 };
 
 function methodLabel(method: PrayerPreferences["method"]) {
@@ -58,6 +59,7 @@ export default function SettingsScreen() {
   return (
     <AnimatedScreen>
       <SafeAreaView style={styles.safe}>
+        <StatusBar style="light" />
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.header}>
             <View>
