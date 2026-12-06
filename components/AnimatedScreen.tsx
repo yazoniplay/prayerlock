@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useFocusEffect } from "expo-router";
-import { AccessibilityInfo, Animated, Easing } from "react-native";
+import { AccessibilityInfo, Animated } from "react-native";
 
 export function AnimatedScreen({ children }: { children: ReactNode }) {
   const progress = useRef(new Animated.Value(1)).current;
@@ -29,10 +29,10 @@ export function AnimatedScreen({ children }: { children: ReactNode }) {
 
       progress.stopAnimation();
       progress.setValue(0);
-      const animation = Animated.timing(progress, {
+      const animation = Animated.spring(progress, {
         toValue: 1,
-        duration: 160,
-        easing: Easing.out(Easing.quad),
+        speed: 22,
+        bounciness: 3,
         useNativeDriver: true,
       });
       animation.start();
