@@ -145,37 +145,25 @@ const WEB_GLASS_FILTER =
 function GlassSurface({
   children,
   style,
+  tintColor = "rgba(18,38,30,0.34)",
 }: {
   children: React.ReactNode;
   style?: object;
+  tintColor?: string;
 }) {
   return (
-    <View style={styles.surfaceFrame}>
-      <View style={styles.surfaceBorderClip}>
-        <LinearGradient
-          pointerEvents="none"
-          colors={[
-            "rgba(255,255,255,0.32)",
-            "rgba(255,255,255,0.08)",
-            "rgba(255,255,255,0.02)",
-            "rgba(255,255,255,0.12)",
-          ]}
-          locations={[0, 0.35, 0.7, 1]}
-          start={{ x: 0.08, y: 0 }}
-          end={{ x: 0.92, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
-        <View style={[styles.surfacePanel, style]}>
-          <BlurView
-            intensity={Platform.OS === "web" ? 32 : 72}
-            tint="dark"
-            style={[StyleSheet.absoluteFill, WEB_GLASS_FILTER]}
-          />
-          <View pointerEvents="none" style={styles.surfaceTint} />
-          <View pointerEvents="none" style={styles.surfaceInnerGlow} />
-          {children}
-        </View>
-      </View>
+    <View style={[styles.surfaceFrame, style]}>
+      <BlurView
+        intensity={Platform.OS === "web" ? 32 : 72}
+        tint="dark"
+        style={[StyleSheet.absoluteFillObject, WEB_GLASS_FILTER]}
+      />
+      <View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFillObject, { backgroundColor: tintColor }]}
+      />
+      <View pointerEvents="none" style={styles.surfaceInnerGlow} />
+      {children}
     </View>
   );
 }
@@ -331,7 +319,7 @@ export default function HomeScreen() {
           </MotionSection>
 
           <MotionSection delay={210} reduced={reduced}>
-            <GlassSurface style={styles.hero}>
+            <GlassSurface style={styles.hero} tintColor="rgba(14, 32, 24, 0.28)">
               <View style={styles.heroTopline}>
                 <View style={styles.heroEyebrow}>
                   <View style={styles.heroEyebrowDot} />
@@ -541,24 +529,8 @@ const styles = StyleSheet.create({
   subtitle: { color: C.muted, fontSize: 13, marginTop: 8, lineHeight: 20 },
   surfaceFrame: {
     borderRadius: 28,
+    overflow: "hidden",
     backgroundColor: "transparent",
-    shadowColor: "#000000", shadowOpacity: 0.55, shadowRadius: 40,
-    shadowOffset: { width: 0, height: 20 }, elevation: 14,
-  },
-  surfaceBorderClip: {
-    borderRadius: 28, overflow: "hidden", padding: 1,
-  },
-  surfacePanel: {
-    overflow: "hidden", borderRadius: 28,
-    backgroundColor: "rgba(18,38,30,0.34)",
-    ...Platform.select({
-      web: { boxShadow: "inset 0 1px 1px rgba(255,255,255,0.16)" } as any,
-      default: { borderTopWidth: 0 },
-    }),
-  },
-  surfaceTint: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(18,38,30,0.34)",
   },
   surfaceInnerGlow: {
     position: "absolute", top: 0, left: 1, right: 1, height: 1,
