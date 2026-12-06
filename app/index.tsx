@@ -757,7 +757,7 @@ const styles = StyleSheet.create({
   dailyProgressPanel: { padding: 17, borderRadius: 23 },
   dailyProgressTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   dailyProgressKicker: { color: C.gold, fontSize: 8, letterSpacing: 1.55, fontWeight: "800" },
-  dailyProgressTitle: { color: C.ivory, fontSize: 16, fontWeight: "650", marginTop: 5 },
+  dailyProgressTitle: { color: C.ivory, fontSize: 16, fontWeight: "600", marginTop: 5 },
   dailyProgressCount: { flexDirection: "row", alignItems: "baseline" },
   dailyProgressNumber: { color: C.ivory, fontSize: 25, fontWeight: "700", fontVariant: ["tabular-nums"] },
   dailyProgressTotal: { color: C.muted, fontSize: 11, marginLeft: 2 },
