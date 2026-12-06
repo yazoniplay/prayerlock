@@ -12,7 +12,7 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <AppSidebar />
       <View style={{ flex: 1, minWidth: 0, backgroundColor: "#F5F6F1" }}>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#F5F6F1" } }} />
+        <Stack screenOptions={{ headerShown: false, animation: "fade_from_bottom", animationDuration: 260, contentStyle: { backgroundColor: "#F5F6F1" } }} />
       </View>
     </View>
   );
