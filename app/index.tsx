@@ -14,6 +14,7 @@ import {
 import { Link, useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path, Polygon } from "react-native-svg";
+import { Animated, AccessibilityInfo, useRef } from "react-native";
 import { AnimatedScreen } from "../components/AnimatedScreen";
 import { getPrayerSchedule, type PrayerScheduleEntry } from "../lib/prayer-times";
 import { loadPrayerPreferences, type PrayerPreferences } from "../lib/prayer-preferences";
@@ -62,6 +63,22 @@ function methodLabel(method: PrayerPreferences["method"]) {
 
 function SectionTitle({ title, detail, rowStyle, titleStyle, detailStyle }: { title: string; detail?: string; rowStyle: any; titleStyle: any; detailStyle: any }) {
   return <View style={rowStyle}><Text style={titleStyle}>{title}</Text>{detail ? <Text style={detailStyle}>{detail}</Text> : null}</View>;
+}
+
+function MotionText({ value, style }: { value: string; style: any }) {
+  const progress = useRef(new Animated.Value(1)).current;
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    let active = true;
+    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => { if (active) setReduceMotion(enabled); }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
+    progress.stopAnimation();
+    progress.setValue(reduceMotion ? 1 : 0);
+    Animated.spring(progress, { toValue: 1, speed: 20, bounciness: reduceMotion ? 0 : 4, useNativeDriver: true }).start();
+  }, [value, progress, reduceMotion]);
+  return <Animated.Text style={[style, { opacity: progress, transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [5, 0] }) }] }]}>{value}</Animated.Text>;
 }
 
 export default function HomeScreen() {
@@ -210,7 +227,11 @@ export default function HomeScreen() {
                 </View>
                 <View style={styles.countdownBox}>
                   <Text style={styles.countdownLabel}>TIME REMAINING</Text>
-                  <Text style={styles.countdownValue}>{formatCountdown(nextPrayer.time.getTime() - now.getTime())}</Text>
+                  <MotionText value={formatCountdown(nextPrayer.time.getTime() - now.getTime())} style={styles.countdownValue} />
+                </View>
+                <View style={styles.heroIllustration}>
+                  <Ionicons name="moon-stars-outline" size={29} color="rgba(226,193,138,0.88)" />
+                  <Text style={styles.heroIllustrationText}>الصلاة نور</Text>
                 </View>
               </View>
               <View style={styles.heroDivider} />
@@ -484,7 +505,9 @@ const createStyles = (C: typeof DARK | typeof LIGHT) => StyleSheet.create({
   heroPrayerTime: { color: "#D6E6DA", fontSize: 15, marginTop: 5, fontWeight: "500" },
   countdownBox: { minWidth: 126, backgroundColor: "rgba(255,255,255,0.10)", borderRadius: 13, paddingHorizontal: 14, paddingVertical: 12 },
   countdownLabel: { color: "#C2D9CA", fontSize: 8, fontWeight: "800", letterSpacing: 1 },
-  countdownValue: { color: C.white, fontSize: 23, fontWeight: "800", marginTop: 4, fontVariant: ["tabular-nums"] },
+  countdownValue: { color: "#F5EBDD", fontSize: 23, fontWeight: "800", marginTop: 4, fontVariant: ["tabular-nums"] },
+  heroIllustration: { width: 44, alignItems: "center", justifyContent: "center", paddingBottom: 3 },
+  heroIllustrationText: { color: "rgba(226,193,138,0.75)", fontSize: 8, marginTop: 4, fontFamily: "serif" },
   heroDivider: { height: 1, backgroundColor: "rgba(255,255,255,0.16)" },
   heroBottom: { flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 14 },
   heroFootnote: { color: "#C7D9CC", fontSize: 10, flex: 1 },
@@ -512,6 +535,9 @@ const createStyles = (C: typeof DARK | typeof LIGHT) => StyleSheet.create({
   progressFraction: { color: C.gold, fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] },
   progressDenominator: { color: C.faint, fontSize: 15, fontWeight: "600" },
   prayerProgressRow: { flexDirection: "row", justifyContent: "space-between", gap: 5, marginTop: 19, marginBottom: 17 },
+  beadTrack: { width: "100%", alignItems: "center", justifyContent: "center" },
+  beadConnector: { position: "absolute", width: "100%", height: 2, backgroundColor: C.line, left: "-50%" },
+  beadConnectorDone: { backgroundColor: C.gold },
   prayerProgressItem: { alignItems: "center", gap: 7, flex: 1 },
   prayerProgressIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.soft, borderWidth: 1, borderColor: C.line, alignItems: "center", justifyContent: "center" },
   prayerProgressIconDone: { backgroundColor: C.green2, borderColor: C.green2 },
