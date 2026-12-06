@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ComponentProps } from "react";
 import {
   Modal,
   Pressable,
@@ -399,7 +399,7 @@ function TabItem({
   disabled = false,
   onPress,
 }: {
-  icon: React.ComponentProps<typeof Ionicons>["name"];
+  icon: ComponentProps<typeof Ionicons>["name"];
   label: string;
   active?: boolean;
   disabled?: boolean;
@@ -422,7 +422,7 @@ function TabItem({
   );
 }
 
-function MenuItem({ icon, label, onPress }: { icon: React.ComponentProps<typeof Ionicons>["name"]; label: string; onPress: () => void }) {
+function MenuItem({ icon, label, onPress }: { icon: ComponentProps<typeof Ionicons>["name"]; label: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={styles.menuItem}>
       <View style={styles.menuItemIcon}><Ionicons name={icon} size={19} color={GOLD} /></View>
@@ -446,7 +446,7 @@ const styles = StyleSheet.create({
   dateText: { color: MUTED, fontSize: 11, fontWeight: "500" },
   locationPill: { flexDirection: "row", alignItems: "center", gap: 4, maxWidth: "48%" },
   locationText: { color: FAINT, fontSize: 10 },
-  hero: { height: 438, width: "100%", position: "relative", alignItems: "center" },
+  hero: { height: 460, width: "100%", position: "relative", alignItems: "center" },
   heroContent: { width: "100%", alignItems: "center", paddingHorizontal: 24, paddingTop: 32 },
   greeting: { color: TEXT, fontSize: 23, fontWeight: "700", marginTop: 9, letterSpacing: -0.4 },
   greetingSub: { color: MUTED, fontSize: 11, marginTop: 5, letterSpacing: 0.1 },
