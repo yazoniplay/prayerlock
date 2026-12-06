@@ -59,7 +59,7 @@ function methodLabel(method: PrayerPreferences["method"]) {
   }
 }
 
-function SectionTitle({ title, detail, rowStyle, titleStyle, detailStyle }: { title: string; detail?: string; rowStyle: object; titleStyle: object; detailStyle: object }) {
+function SectionTitle({ title, detail, rowStyle, titleStyle, detailStyle }: { title: string; detail?: string; rowStyle: any; titleStyle: any; detailStyle: any }) {
   return <View style={rowStyle}><Text style={titleStyle}>{title}</Text>{detail ? <Text style={detailStyle}>{detail}</Text> : null}</View>;
 }
 
@@ -476,7 +476,7 @@ const createStyles = (C: typeof DARK) => StyleSheet.create({
   heroDate: { color: "#B8D0C0", fontSize: 9, fontWeight: "700", letterSpacing: 0.6, flexShrink: 1, textAlign: "right" },
   heroMain: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 12, paddingTop: 24, paddingBottom: 22 },
   heroPrayerCopy: { flex: 1 },
-  heroPrayerArabic: { color: C.gold, fontSize: 29, fontFamily: "serif", marginBottom: 2 },
+  heroPrayerArabic: { color: C.gold, fontSize: 29, fontFamily: "Noto Naskh Arabic", marginBottom: 2 },
   heroPrayerName: { color: "#F5EBDD", fontSize: 29, fontWeight: "800", letterSpacing: -0.8 },
   heroPrayerTime: { color: "#D6E6DA", fontSize: 15, marginTop: 5, fontWeight: "500" },
   countdownBox: { minWidth: 126, backgroundColor: "rgba(255,255,255,0.10)", borderRadius: 13, paddingHorizontal: 14, paddingVertical: 12 },
@@ -506,15 +506,15 @@ const createStyles = (C: typeof DARK) => StyleSheet.create({
   progressTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10 },
   progressHeading: { color: C.ink, fontSize: 13, fontWeight: "700" },
   progressSub: { color: C.muted, fontSize: 10, marginTop: 4 },
-  progressFraction: { color: C.green, fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  progressFraction: { color: C.gold, fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] },
   progressDenominator: { color: C.faint, fontSize: 15, fontWeight: "600" },
   prayerProgressRow: { flexDirection: "row", justifyContent: "space-between", gap: 5, marginTop: 19, marginBottom: 17 },
   prayerProgressItem: { alignItems: "center", gap: 7, flex: 1 },
-  prayerProgressIcon: { width: 34, height: 34, borderRadius: 11, backgroundColor: C.soft, borderWidth: 1, borderColor: C.line, alignItems: "center", justifyContent: "center" },
+  prayerProgressIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.soft, borderWidth: 1, borderColor: C.line, alignItems: "center", justifyContent: "center" },
   prayerProgressIconDone: { backgroundColor: C.green2, borderColor: C.green2 },
   prayerProgressArabic: { color: C.gold, fontSize: 14, fontFamily: "serif" },
   prayerProgressName: { color: C.muted, fontSize: 9, fontWeight: "600" },
-  prayerProgressNameDone: { color: C.green, fontWeight: "800" },
+  prayerProgressNameDone: { color: C.gold, fontWeight: "800" },
   textAction: { borderTopWidth: 1, borderTopColor: C.line, paddingTop: 13, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   textActionLabel: { color: C.green2, fontSize: 9, fontWeight: "800", letterSpacing: 0.7 },
   scheduleCard: { backgroundColor: C.white, borderRadius: 16, borderWidth: 1, borderColor: C.line, paddingHorizontal: 16, paddingTop: 7, paddingBottom: 13 },
@@ -527,7 +527,7 @@ const createStyles = (C: typeof DARK) => StyleSheet.create({
   scheduleDotNext: { backgroundColor: C.green2 },
   scheduleDotSunrise: { backgroundColor: "#D4C6A7" },
   scheduleName: { color: C.ink, fontSize: 12, fontWeight: "700" },
-  scheduleNameNext: { color: C.green, fontWeight: "800" },
+  scheduleNameNext: { color: C.gold, fontWeight: "800" },
   scheduleNameSunrise: { color: C.faint, fontWeight: "500" },
   scheduleTime: { color: C.ink, fontSize: 12, fontWeight: "600", fontVariant: ["tabular-nums"] },
   nextTag: { color: C.gold, backgroundColor: "rgba(212,175,122,0.15)", fontSize: 7, fontWeight: "800", paddingHorizontal: 6, paddingVertical: 3, borderRadius: 5, overflow: "hidden" },
@@ -539,7 +539,7 @@ const createStyles = (C: typeof DARK) => StyleSheet.create({
   emptyTitle: { color: C.ink, fontSize: 13, fontWeight: "700", marginTop: 10 },
   emptyText: { color: C.muted, fontSize: 10, textAlign: "center", lineHeight: 16, marginTop: 5, maxWidth: 260 },
   emptyAction: { marginTop: 13, backgroundColor: C.pale, paddingHorizontal: 13, paddingVertical: 9, borderRadius: 9 },
-  emptyActionText: { color: C.green, fontSize: 10, fontWeight: "700" },
+  emptyActionText: { color: C.green2, fontSize: 10, fontWeight: "700" },
   statsGrid: { flexDirection: "row", gap: 11 },
   statCard: { flex: 1, backgroundColor: C.white, borderRadius: 15, borderWidth: 1, borderColor: C.line, padding: 14, minWidth: 0 },
   statIcon: { width: 32, height: 32, borderRadius: 10, backgroundColor: C.soft, alignItems: "center", justifyContent: "center" },
@@ -560,7 +560,7 @@ const createStyles = (C: typeof DARK) => StyleSheet.create({
   weekBarFill: { width: "100%", backgroundColor: C.gold, borderRadius: 6 },
   weekBarToday: { backgroundColor: C.green2 },
   weekDayLabel: { color: C.muted, fontSize: 8, fontWeight: "600" },
-  weekDayLabelToday: { color: C.green, fontWeight: "800" },
+  weekDayLabelToday: { color: C.gold, fontWeight: "800" },
   weekDayCount: { color: C.faint, fontSize: 8, fontVariant: ["tabular-nums"] },
   weekFootnote: { color: C.faint, fontSize: 8, lineHeight: 13, marginTop: 12, marginBottom: 13 },
   calculationCard: { backgroundColor: C.white, borderRadius: 15, borderWidth: 1, borderColor: C.line, padding: 15 },
