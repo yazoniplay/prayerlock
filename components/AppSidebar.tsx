@@ -12,15 +12,15 @@ import {
 } from "react-native";
 
 const C = {
-  page: "#F5F6F1",
-  white: "#FFFFFF",
-  ink: "#172B22",
-  muted: "#718078",
-  faint: "#A0AAA3",
-  green: "#174B37",
-  green2: "#236447",
-  pale: "#E8F1EA",
-  line: "#E7EBE6",
+  page: "#0A1F1A",
+  white: "#0D261F",
+  ink: "#F2EBDD",
+  muted: "#A7B8AD",
+  faint: "#70877B",
+  green: "#123B2F",
+  green2: "#DDBB82",
+  pale: "rgba(221,187,130,0.12)",
+  line: "rgba(224,205,166,0.15)",
 };
 
 const NAVIGATION = [
@@ -84,7 +84,7 @@ function SidebarContents({
                     pressed && styles.navItemPressed,
                   ]}
                 >
-                  <Ionicons name={item.icon} size={18} color={active ? C.green : C.muted} />
+                  <Ionicons name={item.icon} size={18} color={active ? C.green2 : C.muted} />
                   {!collapsed ? <Text style={[styles.navLabel, active && styles.navLabelActive]}>{item.label}</Text> : null}
                   {active ? <View style={styles.activeIndicator} /> : null}
                 </Pressable>
@@ -244,11 +244,11 @@ const styles = StyleSheet.create({
   desktopSidebarCollapsed: { width: 76, paddingHorizontal: 10 },
   desktopTop: { height: 27, alignItems: "flex-end", justifyContent: "center", marginBottom: 4 },
   desktopTopCollapsed: { alignItems: "center" },
-  collapseButton: { width: 28, height: 28, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: C.page },
+  collapseButton: { width: 28, height: 28, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: "#17352B" },
   brand: { flexDirection: "row", alignItems: "center", gap: 11, paddingHorizontal: 5, paddingBottom: 27 },
   brandCollapsed: { justifyContent: "center", paddingHorizontal: 0 },
   brandCopy: { flex: 1 },
-  brandMark: { width: 39, height: 39, borderRadius: 12, backgroundColor: C.green, alignItems: "center", justifyContent: "center" },
+  brandMark: { width: 39, height: 39, borderRadius: 12, backgroundColor: "#153B2F", borderWidth: 1, borderColor: "rgba(221,187,130,0.35)", alignItems: "center", justifyContent: "center" },
   brandName: { color: C.ink, fontSize: 16, fontWeight: "800", letterSpacing: -0.5 },
   brandCaption: { color: C.faint, fontSize: 7, fontWeight: "800", letterSpacing: 0.8, marginTop: 4 },
   navigation: { flex: 1 },
@@ -260,14 +260,14 @@ const styles = StyleSheet.create({
   navItemActive: { backgroundColor: C.pale },
   navItemPressed: { opacity: 0.72 },
   navLabel: { color: C.muted, fontSize: 12, fontWeight: "600", flex: 1 },
-  navLabelActive: { color: C.green, fontWeight: "800" },
+  navLabelActive: { color: C.green2, fontWeight: "800" },
   activeIndicator: { width: 3, height: 19, borderRadius: 3, backgroundColor: C.green2, position: "absolute", right: 0 },
   sidebarBottom: { marginTop: "auto" },
   bottomRule: { height: 1, backgroundColor: C.line, marginBottom: 13 },
   settingsItem: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingHorizontal: 5, borderRadius: 10 },
   settingsItemCollapsed: { justifyContent: "center", paddingHorizontal: 0 },
   settingsItemActive: { backgroundColor: C.pale },
-  settingsIcon: { width: 33, height: 33, borderRadius: 10, backgroundColor: C.pale, alignItems: "center", justifyContent: "center" },
+  settingsIcon: { width: 33, height: 33, borderRadius: 10, backgroundColor: "rgba(221,187,130,0.12)", alignItems: "center", justifyContent: "center" },
   settingsCopy: { flex: 1 },
   settingsTitle: { color: C.ink, fontSize: 11, fontWeight: "700" },
   settingsCaption: { color: C.faint, fontSize: 8, marginTop: 3 },
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   mobileBrandName: { color: C.ink, fontSize: 14, fontWeight: "800" },
   mobileSection: { color: C.muted, fontSize: 8, fontWeight: "800", letterSpacing: 0.8 },
   mobileOverlay: { ...StyleSheet.absoluteFillObject, zIndex: 100, flexDirection: "row" },
-  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(12, 27, 20, 0.38)" },
+  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(2, 10, 7, 0.66)" },
   mobileDrawer: { width: 285, maxWidth: "86%", height: "100%", backgroundColor: C.white, paddingHorizontal: 19, paddingTop: 19, paddingBottom: 17, elevation: 18, shadowColor: "#000", shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 5, height: 0 } },
   drawerTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 5, paddingBottom: 14 },
   drawerEyebrow: { color: C.faint, fontSize: 8, fontWeight: "800", letterSpacing: 1.4 },
