@@ -138,6 +138,7 @@ export function AppSidebar() {
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const drawerX = useRef(new Animated.Value(-300)).current;
+  const sidebarWidth = useRef(new Animated.Value(252)).current;
   const scrimOpacity = useRef(new Animated.Value(0)).current;
   const pathname = usePathname();
 
@@ -145,13 +146,18 @@ export function AppSidebar() {
     if (!open) return;
     Animated.parallel([
       Animated.spring(drawerX, { toValue: 0, speed: 25, bounciness: 3, useNativeDriver: true }),
-      Animated.timing(scrimOpacity, { toValue: 1, duration: 150, useNativeDriver: true }),
+      Animated.spring(scrimOpacity, { toValue: 1, speed: 24, bounciness: 0, useNativeDriver: true }),
     ]).start();
   }, [open, drawerX, scrimOpacity]);
 
+  useEffect(() => {
+    if (!isDesktop) return;
+    Animated.spring(sidebarWidth, { toValue: collapsed ? 76 : 252, speed: 18, bounciness: 2, useNativeDriver: false }).start();
+  }, [collapsed, isDesktop, sidebarWidth]);
+
   if (isDesktop) {
     return (
-      <View style={[styles.desktopSidebar, collapsed && styles.desktopSidebarCollapsed]}>
+      <Animated.View style={[styles.desktopSidebar, { width: sidebarWidth }]}>
         <View style={[styles.desktopTop, collapsed && styles.desktopTopCollapsed]}>
           {collapsed ? (
             <Pressable
@@ -174,7 +180,7 @@ export function AppSidebar() {
           )}
         </View>
         <SidebarContents onNavigate={() => setOpen(false)} collapsed={collapsed} />
-      </View>
+      </Animated.View>
     );
   }
 
@@ -241,7 +247,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 17,
   },
-  desktopSidebarCollapsed: { width: 76, paddingHorizontal: 10 },
+  desktopSidebarCollapsed: { paddingHorizontal: 10 },
   desktopTop: { height: 27, alignItems: "flex-end", justifyContent: "center", marginBottom: 4 },
   desktopTopCollapsed: { alignItems: "center" },
   collapseButton: { width: 28, height: 28, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: "#17352B" },
