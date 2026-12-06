@@ -247,14 +247,14 @@ export default function HomeScreen() {
                   <Text style={styles.heroPrayerArabic}>{arabicPrayerName(nextPrayer.name)}</Text>
                   <Text style={styles.heroPrayerName}>{nextPrayer.name}</Text>
                   <Text style={styles.heroPrayerTime}>{formatTime(nextPrayer.time)}</Text>
-                  <View style={styles.heroIllustration}><Ionicons name="moon-stars-outline" size={23} color="rgba(226,193,138,0.88)" /><Text style={styles.heroIllustrationText}>الصلاة نور</Text></View>
+                  <View style={styles.heroIllustration}><Ionicons name="moon-outline" size={23} color="rgba(226,193,138,0.88)" /><Text style={styles.heroIllustrationText}>الصلاة نور</Text></View>
                 </View>
                 <View style={styles.countdownBox}>
                   <Text style={styles.countdownLabel}>TIME REMAINING</Text>
                   <MotionText value={formatCountdown(nextPrayer.time.getTime() - now.getTime())} style={styles.countdownValue} />
                 </View>
                 <View style={styles.heroIllustration}>
-                  <Ionicons name="moon-stars-outline" size={29} color="rgba(226,193,138,0.88)" />
+                  <Ionicons name="moon-outline" size={29} color="rgba(226,193,138,0.88)" />
                   <Text style={styles.heroIllustrationText}>الصلاة نور</Text>
                 </View>
               </View>
@@ -562,9 +562,6 @@ const createStyles = (C: typeof DARK | typeof LIGHT) => StyleSheet.create({
   progressFraction: { color: C.gold, fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] },
   progressDenominator: { color: C.faint, fontSize: 15, fontWeight: "600" },
   prayerProgressRow: { flexDirection: "row", justifyContent: "space-between", gap: 5, marginTop: 19, marginBottom: 17 },
-  beadTrack: { width: "100%", alignItems: "center", justifyContent: "center" },
-  beadConnector: { position: "absolute", width: "100%", height: 2, backgroundColor: C.line, left: "-50%" },
-  beadConnectorDone: { backgroundColor: C.gold },
   beadTrack: { width: "100%", alignItems: "center", justifyContent: "center" },
   beadConnector: { position: "absolute", width: "100%", height: 2, backgroundColor: C.line, left: "-50%" },
   beadConnectorDone: { backgroundColor: C.gold },
