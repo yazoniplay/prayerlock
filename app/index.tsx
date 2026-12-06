@@ -303,7 +303,7 @@ export default function HomeScreen() {
           <View style={styles.prayerStrip}>
             {PRAYER_NAMES.map((name) => {
               const active = nextPrayer?.name === name;
-              const time = prayerTimeByName.get(name);
+              const time = nextPrayer?.name === name ? nextPrayer.time : prayerTimeByName.get(name);
               return (
                 <View key={name} style={[styles.prayerMiniCard, active && styles.prayerMiniCardActive]}>
                   <Ionicons
