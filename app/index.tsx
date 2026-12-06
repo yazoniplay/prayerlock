@@ -431,7 +431,7 @@ export default function HomeScreen() {
                 <Pressable accessibilityRole="button" accessibilityLabel="Set up prayer times">
                   <GlassInset style={styles.locationChip}>
                     <Ionicons name="location-outline" size={14} color={C.mint} />
-                    <Text style={styles.locationChipText}>SET UP TIMES</Text>
+                    <Text style={styles.locationChipText}>{prayerPreferences ? "EDIT TIMES" : "SET UP TIMES"}</Text>
                   </GlassInset>
                 </Pressable>
               </Link>
