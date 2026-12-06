@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { Link, useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
+import Svg, { Path, Polygon } from "react-native-svg";
 import { AnimatedScreen } from "../components/AnimatedScreen";
 import { getPrayerSchedule, type PrayerScheduleEntry } from "../lib/prayer-times";
 import { loadPrayerPreferences, type PrayerPreferences } from "../lib/prayer-preferences";
@@ -173,12 +174,7 @@ export default function HomeScreen() {
       <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Pressable accessibilityRole="button" accessibilityLabel={isDark ? "Switch to light theme" : "Switch to dark theme"} onPress={toggleTheme} style={styles.themeButton}><Ionicons name={isDark ? "sunny-outline" : "moon-outline"} size={17} color={C.gold} /><Text style={styles.themeButtonText}>{isDark ? "LIGHT" : "DARK"}</Text></Pressable>
-          <Link href="/settings" asChild>
-            <Pressable accessibilityRole="button" style={styles.settingsButton}>
-              <Ionicons name="settings-outline" size={18} color={C.ink} />
-              <Text style={styles.settingsText}>Settings</Text>
-            </Pressable>
-          </Link>
+          
         </View>
 
         <View style={styles.welcomeRow}>
@@ -196,7 +192,7 @@ export default function HomeScreen() {
               <View style={styles.liveDot} />
               <Text style={styles.heroLabel}>YOUR NEXT PRAYER</Text>
             </View>
-            <Text style={styles.heroDate}>{preferences?.area || "PRAYER TIMES NOT SET"}</Text>
+            <Text numberOfLines={2} style={styles.heroDate}>{preferences?.area || "PRAYER TIMES NOT SET"}</Text>
           </View>
           {preferences && nextPrayer ? (
             <>
@@ -473,7 +469,7 @@ const createStyles = (C: typeof DARK | typeof LIGHT) => StyleSheet.create({
   heroLabelWrap: { flexDirection: "row", alignItems: "center", gap: 8 },
   liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#A9D9B9" },
   heroLabel: { color: "#D7E8DC", fontSize: 9, fontWeight: "800", letterSpacing: 1.5 },
-  heroDate: { color: "#B8D0C0", fontSize: 9, fontWeight: "700", letterSpacing: 0.6, flexShrink: 1, textAlign: "right" },
+  heroDate: { color: "#B8D0C0", fontSize: 8, lineHeight: 12, fontWeight: "700", letterSpacing: 0.45, flexShrink: 1, maxWidth: 150, textAlign: "right" },
   heroMain: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 12, paddingTop: 24, paddingBottom: 22 },
   heroPrayerCopy: { flex: 1 },
   heroPrayerArabic: { color: C.gold, fontSize: 29, fontFamily: "Noto Naskh Arabic", marginBottom: 2 },
@@ -489,7 +485,7 @@ const createStyles = (C: typeof DARK | typeof LIGHT) => StyleSheet.create({
   heroManageText: { color: C.gold, fontSize: 8, fontWeight: "800", letterSpacing: 0.8 },
   setupHeroBody: { paddingTop: 22, gap: 17 },
   setupCopy: { maxWidth: 580 },
-  setupTitle: { color: C.white, fontSize: 22, fontWeight: "800" },
+  setupTitle: { color: "#F0EDE4", fontSize: 22, fontWeight: "800" },
   setupDescription: { color: "#D0E0D5", fontSize: 12, lineHeight: 19, marginTop: 7 },
   setupButton: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 9, backgroundColor: "#F3E9D4", paddingHorizontal: 15, paddingVertical: 12, borderRadius: 10 },
   setupButtonText: { color: C.green, fontSize: 9, fontWeight: "800", letterSpacing: 0.7 },
