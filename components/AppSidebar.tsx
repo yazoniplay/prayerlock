@@ -146,6 +146,8 @@ export function AppSidebar() {
 
   useEffect(() => {
     if (!open) return;
+    drawerX.setValue(-300);
+    scrimOpacity.setValue(0);
     if (reduceMotion) {
       drawerX.setValue(0);
       scrimOpacity.setValue(1);
