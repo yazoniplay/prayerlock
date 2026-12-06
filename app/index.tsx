@@ -275,8 +275,8 @@ export default function HomeScreen() {
               <Text style={styles.greeting}>Assalamu Alaikum</Text>
               <Text style={styles.greetingSub}>May Allah accept our prayers</Text>
 
-              <View style={styles.heroRule} />
               <Text style={styles.nextLabel}>NEXT PRAYER</Text>
+              <View style={styles.heroRule} />
               {nextPrayer ? (
                 <>
                   <Text style={styles.nextPrayerArabic}>{prayerArabic(nextPrayer.name)}</Text>
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
   heroContent: { width: "100%", alignItems: "center", paddingHorizontal: 20, paddingTop: 13 },
   greeting: { color: TEXT, fontSize: 21, lineHeight: 25, fontWeight: "600", marginTop: 4, letterSpacing: -0.35 },
   greetingSub: { color: MUTED, fontSize: 13, lineHeight: 16, marginTop: 1, letterSpacing: 0 },
-  heroRule: { width: 40, height: 1, backgroundColor: "rgba(221,187,130,0.55)", marginTop: 10, marginBottom: 7 },
+  heroRule: { width: 40, height: 1, backgroundColor: "rgba(221,187,130,0.55)", marginTop: 4, marginBottom: 3 },
   nextLabel: { color: GOLD, fontSize: 11, lineHeight: 14, fontWeight: "800", letterSpacing: 1.8, textAlign: "center" },
   nextPrayerArabic: { color: GOLD_BRIGHT, fontSize: 15, marginTop: 2, fontFamily: "Noto Naskh Arabic" },
   nextPrayerName: { color: TEXT, fontSize: 25, lineHeight: 29, fontWeight: "800", marginTop: 1, letterSpacing: -0.7 },
