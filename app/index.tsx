@@ -15,6 +15,7 @@ import {
   type PressableProps,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import Svg, { Circle, G, Path, Polygon } from "react-native-svg";
 import { useEffect, useRef, useState } from "react";
 
 const C = {
@@ -134,46 +135,101 @@ function TactilePressable({
   );
 }
 
+function starPoints(
+  cx: number,
+  cy: number,
+  outer: number,
+  inner: number,
+  points = 8,
+) {
+  return Array.from({ length: points * 2 }, (_, index) => {
+    const radius = index % 2 === 0 ? outer : inner;
+    const angle = -Math.PI / 2 + (index * Math.PI) / points;
+    return `${(cx + Math.cos(angle) * radius).toFixed(2)},${(
+      cy + Math.sin(angle) * radius
+    ).toFixed(2)}`;
+  }).join(" ");
+}
+
 function GeometricMotif() {
   return (
     <View pointerEvents="none" style={styles.motif}>
-      <View style={styles.motifOuter} />
-      <View style={styles.motifInner} />
-      <View style={styles.motifDiamond} />
-      <View style={styles.motifCore} />
-      <View style={[styles.motifRay, { transform: [{ rotate: "0deg" }] }]} />
-      <View style={[styles.motifRay, { transform: [{ rotate: "45deg" }] }]} />
-      <View style={[styles.motifRay, { transform: [{ rotate: "90deg" }] }]} />
-      <View style={[styles.motifRay, { transform: [{ rotate: "135deg" }] }]} />
+      <Svg width="190" height="190" viewBox="0 0 190 190">
+        <G fill="none" stroke="#E3C58A" strokeWidth="1.15" opacity={0.72}>
+          <Circle cx="95" cy="95" r="82" opacity={0.42} />
+          <Circle cx="95" cy="95" r="68" opacity={0.55} />
+          <Polygon points={starPoints(95, 95, 77, 58)} />
+          <Polygon points={starPoints(95, 95, 54, 42)} stroke="#B7E4CF" />
+          <Polygon points={starPoints(95, 95, 33, 25, 12)} />
+          <Polygon points={starPoints(95, 95, 17, 13, 8)} stroke="#B7E4CF" />
+          <Path d="M95 13 L95 177 M13 95 L177 95 M37 37 L153 153 M153 37 L37 153" opacity={0.42} />
+          <Circle cx="95" cy="95" r="7" fill="#E3C58A" fillOpacity={0.18} />
+        </G>
+        <G fill="none" stroke="#B7E4CF" strokeWidth="0.8" opacity={0.55}>
+          <Path d="M95 20 C118 37 135 54 152 77 C135 72 119 78 112 95 C129 112 135 128 152 113 C135 136 118 153 95 170 C72 153 55 136 38 113 C55 128 61 112 78 95 C71 78 55 72 38 77 C55 54 72 37 95 20Z" />
+        </G>
+      </Svg>
     </View>
   );
 }
 
-function GlassPanel({
+function IslamicPatternBackground() {
+  const centers = [
+    [80, 72], [280, 72], [180, 242], [80, 412], [280, 412],
+    [180, 582], [80, 752], [280, 752],
+  ] as const;
+
+  return (
+    <Svg
+      pointerEvents="none"
+      width="100%"
+      height="100%"
+      viewBox="0 0 360 824"
+      preserveAspectRatio="xMidYMid slice"
+      style={StyleSheet.absoluteFill}
+    >
+      <G fill="none" stroke="#D8BD83" strokeWidth="1" opacity={0.30}>
+        <Path d="M-20 157 L80 72 L180 157 L280 72 L380 157 M-20 327 L80 412 L180 327 L280 412 L380 327 M-20 497 L80 412 L180 497 L280 412 L380 497 M-20 667 L80 752 L180 667 L280 752 L380 667" />
+        <Path d="M80 -13 L180 72 L280 -13 M80 157 L180 242 L280 157 M80 327 L180 242 L280 327 M80 497 L180 582 L280 497 M80 667 L180 752 L280 667 M80 837 L180 752 L280 837" />
+        {centers.map(([x, y], index) => (
+          <G key={`${x}-${y}`} opacity={index % 2 === 0 ? 1 : 0.78}>
+            <Circle cx={x} cy={y} r="61" opacity={0.55} />
+            <Circle cx={x} cy={y} r="49" opacity={0.36} />
+            <Polygon points={starPoints(x, y, 56, 42, 8)} />
+            <Polygon points={starPoints(x, y, 39, 31, 8)} stroke="#B7E4CF" />
+            <Polygon points={starPoints(x, y, 23, 18, 12)} />
+            <Circle cx={x} cy={y} r="8" stroke="#B7E4CF" />
+          </G>
+        ))}
+      </G>
+      <G fill="none" stroke="#6EAA88" strokeWidth="1.1" opacity={0.24}>
+        <Path d="M0 0 C42 20 48 48 80 72 C112 96 128 126 100 157 C72 188 42 204 0 224" />
+        <Path d="M360 0 C318 20 312 48 280 72 C248 96 232 126 260 157 C288 188 318 204 360 224" />
+        <Path d="M0 340 C42 360 48 388 80 412 C112 436 128 466 100 497 C72 528 42 544 0 564" />
+        <Path d="M360 340 C318 360 312 388 280 412 C248 436 232 466 260 497 C288 528 318 544 360 564" />
+        <Path d="M0 680 C42 700 48 728 80 752 C112 776 128 806 100 837" />
+        <Path d="M360 680 C318 700 312 728 280 752 C248 776 232 806 260 837" />
+      </G>
+    </Svg>
+  );
+}
+
+function ContentSurface({
   children,
   style,
-  intensity = 24,
 }: {
   children: React.ReactNode;
   style?: object;
-  intensity?: number;
 }) {
   return (
-    <View style={[styles.glassPanel, style]}>
-      {Platform.OS !== "web" ? (
-        <BlurView
-          intensity={intensity}
-          tint="dark"
-          style={StyleSheet.absoluteFill}
-        />
-      ) : null}
+    <View style={[styles.surfacePanel, style]}>
       <LinearGradient
         colors={[
-          "rgba(226, 249, 235, 0.105)",
-          "rgba(111, 171, 139, 0.045)",
-          "rgba(5, 28, 21, 0.20)",
+          "rgba(27, 75, 54, 0.92)",
+          "rgba(13, 47, 35, 0.96)",
+          "rgba(7, 31, 24, 0.98)",
         ]}
-        locations={[0, 0.48, 1]}
+        locations={[0, 0.52, 1]}
         style={StyleSheet.absoluteFill}
       />
       {children}
@@ -195,9 +251,7 @@ export default function HomeScreen() {
       />
       <View pointerEvents="none" style={styles.ambientGlowTop} />
       <View pointerEvents="none" style={styles.ambientGlowBottom} />
-      <View pointerEvents="none" style={styles.backgroundOrnament}>
-        <GeometricMotif />
-      </View>
+      <IslamicPatternBackground />
 
       <View style={styles.page}>
         <MotionSection delay={40} reduced={reduced}>
@@ -228,6 +282,18 @@ export default function HomeScreen() {
                 onPress={() => setShowInfo(true)}
                 style={styles.headerInfoButton}
               >
+                <BlurView intensity={48} tint="dark" style={StyleSheet.absoluteFill} />
+                <LinearGradient
+                  colors={[
+                    "rgba(255,255,255,0.28)",
+                    "rgba(177,223,199,0.10)",
+                    "rgba(15,57,42,0.18)",
+                  ]}
+                  start={{ x: 0.05, y: 0 }}
+                  end={{ x: 0.95, y: 1 }}
+                  style={StyleSheet.absoluteFill}
+                />
+                <View pointerEvents="none" style={styles.headerGlassHighlight} />
                 <Ionicons name="information-outline" size={17} color={C.ivory} />
               </TactilePressable>
             </View>
@@ -250,7 +316,7 @@ export default function HomeScreen() {
           </MotionSection>
 
           <MotionSection delay={210} reduced={reduced}>
-            <GlassPanel style={styles.hero}>
+            <ContentSurface style={styles.hero}>
               <View style={styles.heroLight} />
               <GeometricMotif />
               <View style={styles.heroTopline}>
@@ -276,7 +342,7 @@ export default function HomeScreen() {
                 </View>
                 <Text style={styles.heroFootText}>Designed around intention, not pressure.</Text>
               </View>
-            </GlassPanel>
+            </ContentSurface>
           </MotionSection>
 
           <MotionSection delay={300} reduced={reduced}>
@@ -291,7 +357,7 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <GlassPanel style={styles.prayerPanel} intensity={30}>
+            <ContentSurface style={styles.prayerPanel}>
               <View style={styles.prayerPanelTop}>
                 <View style={styles.prayerIconLarge}>
                   <Ionicons name="time-outline" size={23} color={C.gold} />
@@ -319,7 +385,7 @@ export default function HomeScreen() {
                   Your location will only be used to calculate prayer times.
                 </Text>
               </View>
-            </GlassPanel>
+            </ContentSurface>
           </MotionSection>
 
           <MotionSection delay={390} reduced={reduced}>
@@ -333,7 +399,7 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <GlassPanel style={styles.lockPanel}>
+            <ContentSurface style={styles.lockPanel}>
               <View style={styles.lockArtwork}>
                 <LinearGradient
                   colors={["rgba(227,197,138,0.25)", "rgba(227,197,138,0.035)"]}
@@ -355,11 +421,11 @@ export default function HomeScreen() {
                   <Text style={styles.lockStatusText}>NOT AVAILABLE YET</Text>
                 </View>
               </View>
-            </GlassPanel>
+            </ContentSurface>
           </MotionSection>
 
           <MotionSection delay={470} reduced={reduced}>
-            <GlassPanel style={styles.promisePanel}>
+            <ContentSurface style={styles.promisePanel}>
               <View style={styles.promiseIcon}>
                 <Ionicons name="flower-outline" size={20} color={C.mint} />
               </View>
@@ -370,7 +436,7 @@ export default function HomeScreen() {
                   will be sourced and checked before they appear here.
                 </Text>
               </View>
-            </GlassPanel>
+            </ContentSurface>
           </MotionSection>
 
           <MotionSection delay={540} reduced={reduced}>
@@ -391,7 +457,7 @@ export default function HomeScreen() {
             onPress={() => setShowInfo(false)}
             style={StyleSheet.absoluteFill}
           />
-          <GlassPanel style={styles.infoCard}>
+          <ContentSurface style={styles.infoCard}>
             <View style={styles.infoIcon}>
               <Ionicons name="information-circle-outline" size={22} color={C.gold} />
             </View>
@@ -407,7 +473,7 @@ export default function HomeScreen() {
             >
               <Text style={styles.infoButtonText}>Understood</Text>
             </TactilePressable>
-          </GlassPanel>
+          </ContentSurface>
         </View>
       ) : null}
     </SafeAreaView>
@@ -437,7 +503,19 @@ const styles = StyleSheet.create({
   brandName: { color: C.ivory, fontSize: 18, fontWeight: "700", letterSpacing: 0.1 },
   brandTagline: { color: "#A6BDAF", fontSize: 8, letterSpacing: 1.65, marginTop: 4, fontWeight: "600" },
   headerActions: { flexDirection: "row", alignItems: "center", gap: 9 },
-  headerInfoButton: { width: 34, height: 34, borderRadius: 12, borderWidth: 1, borderColor: C.line, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.045)" },
+  headerInfoButton: {
+    width: 38, height: 38, borderRadius: 14, overflow: "hidden",
+    borderWidth: 1, borderColor: "rgba(235,249,239,0.46)",
+    alignItems: "center", justifyContent: "center",
+    backgroundColor: "rgba(211,238,222,0.12)",
+    shadowColor: "#B7E4CF", shadowOpacity: 0.18, shadowRadius: 13,
+    shadowOffset: { width: 0, height: 3 }, elevation: 8,
+  },
+  headerGlassHighlight: {
+    position: "absolute", top: 1, left: 5, right: 5, height: 10,
+    borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.62)",
+    borderRadius: 12, opacity: 0.9,
+  },
   headerBadge: {
     flexDirection: "row", alignItems: "center", gap: 7,
     borderWidth: 1, borderColor: "rgba(227,197,138,0.24)",
@@ -450,10 +528,12 @@ const styles = StyleSheet.create({
   eyebrow: { color: C.gold, fontSize: 9, fontWeight: "700", letterSpacing: 2.2, marginBottom: 9 },
   greeting: { color: C.ivory, fontSize: 31, fontWeight: "600", letterSpacing: -1.05 },
   subtitle: { color: C.muted, fontSize: 13, marginTop: 8, lineHeight: 20 },
-  glassPanel: {
+  surfacePanel: {
     overflow: "hidden", borderRadius: 26, borderWidth: 1,
-    borderColor: "rgba(218,244,227,0.17)",
-    backgroundColor: "rgba(15,55,40,0.62)",
+    borderColor: "rgba(218,244,227,0.16)",
+    backgroundColor: "#0D3024",
+    shadowColor: "#000000", shadowOpacity: 0.24, shadowRadius: 22,
+    shadowOffset: { width: 0, height: 12 }, elevation: 7,
   },
   hero: { minHeight: 340, padding: 23, marginBottom: 31 },
   heroLight: {
