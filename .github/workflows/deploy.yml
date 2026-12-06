@@ -31,7 +31,7 @@ jobs:
         run: npm install
 
       - name: Export Expo web app
-        run: npx expo export --platform web --base-url /prayerlock/
+        run: npx expo export --platform web
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
