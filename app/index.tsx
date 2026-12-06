@@ -8,6 +8,7 @@ import {
   Easing,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -233,7 +234,11 @@ export default function HomeScreen() {
           </View>
         </MotionSection>
 
-        <View style={styles.scrollContent}>
+        <ScrollView
+          style={styles.scrollViewport}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
           <MotionSection delay={120} reduced={reduced}>
             <View style={styles.intro}>
               <Text style={styles.eyebrow}>YOUR SPACE FOR SALAH</Text>
@@ -375,7 +380,7 @@ export default function HomeScreen() {
               <Text style={styles.footerCaption}>PRAYERLOCK · MADE WITH INTENTION</Text>
             </View>
           </MotionSection>
-        </View>
+        </ScrollView>
       </View>
 
       {showInfo ? (
@@ -412,7 +417,8 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.night },
   page: { flex: 1, width: "100%", maxWidth: 820, alignSelf: "center" },
-  scrollContent: { flex: 1, paddingHorizontal: 22, paddingTop: 16, paddingBottom: 44 },
+  scrollViewport: { flex: 1 },
+  scrollContent: { flexGrow: 1, paddingHorizontal: 22, paddingTop: 16, paddingBottom: 44 },
   header: {
     minHeight: 72,
     paddingHorizontal: 22,
