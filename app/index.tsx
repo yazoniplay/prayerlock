@@ -198,7 +198,7 @@ function GlassInset({
   return (
     <View style={[styles.glassInset, style]}>
       <BlurView
-        intensity={Platform.OS === "web" ? 18 : 48}
+        intensity={Platform.OS === "web" ? 28 : 62}
         tint="dark"
         style={[StyleSheet.absoluteFill, WEB_GLASS_FILTER]}
       />
@@ -303,7 +303,7 @@ export default function HomeScreen() {
                 onPress={() => setShowInfo(true)}
                 style={styles.headerInfoButton}
               >
-                <BlurView intensity={48} tint="dark" style={StyleSheet.absoluteFill} />
+                <BlurView intensity={Platform.OS === "web" ? 28 : 78} tint="dark" style={[StyleSheet.absoluteFill, WEB_GLASS_FILTER]} />
                 <LinearGradient
                   colors={[
                     "rgba(255,255,255,0.28)",
@@ -493,6 +493,22 @@ export default function HomeScreen() {
               onPress={() => setShowInfo(false)}
               style={styles.infoButton}
             >
+              <BlurView
+                intensity={Platform.OS === "web" ? 28 : 78}
+                tint="dark"
+                style={[StyleSheet.absoluteFill, WEB_GLASS_FILTER]}
+              />
+              <LinearGradient
+                colors={[
+                  "rgba(255,255,255,0.28)",
+                  "rgba(227,197,138,0.16)",
+                  "rgba(255,255,255,0.055)",
+                ]}
+                start={{ x: 0.05, y: 0 }}
+                end={{ x: 0.95, y: 1 }}
+                style={StyleSheet.absoluteFill}
+              />
+              <View pointerEvents="none" style={styles.infoButtonHighlight} />
               <Text style={styles.infoButtonText}>Understood</Text>
             </TactilePressable>
           </GlassSurface>
@@ -637,7 +653,7 @@ const styles = StyleSheet.create({
   comingBadge: { borderRadius: 20, paddingHorizontal: 9, paddingVertical: 6, backgroundColor: "rgba(255,255,255,0.09)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)" },
   comingBadgeText: { color: C.gold, fontSize: 7, fontWeight: "700", letterSpacing: 0.9 },
   lockPanel: { padding: 19, flexDirection: "row", alignItems: "center", gap: 17, marginBottom: 25 },
-  lockArtwork: { width: 86, height: 96, borderRadius: 23, borderWidth: 1, borderColor: "rgba(227,197,138,0.22)", backgroundColor: "rgba(255,255,255,0.10)", alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  lockArtwork: { width: 86, height: 96, borderRadius: 23, borderWidth: 1, borderColor: "rgba(255,255,255,0.26)", backgroundColor: "rgba(255,255,255,0.10)", alignItems: "center", justifyContent: "center", overflow: "hidden" },
   lockRingOuter: { position: "absolute", width: 72, height: 72, borderRadius: 36, borderWidth: 1, borderColor: "rgba(227,197,138,0.24)" },
   lockRingInner: { position: "absolute", width: 53, height: 53, borderRadius: 27, borderWidth: 1, borderColor: "rgba(183,228,207,0.18)" },
   lockContent: { flex: 1 },
@@ -660,7 +676,18 @@ const styles = StyleSheet.create({
   infoIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.12)", alignItems: "center", justifyContent: "center", marginBottom: 15 },
   infoTitle: { color: C.ivory, fontSize: 19, fontWeight: "600" },
   infoBody: { color: C.muted, fontSize: 12, lineHeight: 19, marginTop: 9 },
-  infoButton: { backgroundColor: "rgba(227,197,138,0.24)", borderRadius: 13, alignItems: "center", paddingVertical: 13, marginTop: 20 },
+  infoButton: {
+    overflow: "hidden", borderRadius: 14, borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.34)",
+    backgroundColor: "rgba(255,255,255,0.13)",
+    alignItems: "center", justifyContent: "center", paddingVertical: 13,
+    marginTop: 20, shadowColor: "#000", shadowOpacity: 0.20,
+    shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 5,
+  },
+  infoButtonHighlight: {
+    position: "absolute", top: 0, left: 14, right: 14, height: 1,
+    backgroundColor: "rgba(255,255,255,0.70)",
+  },
   infoButtonText: { color: C.ivory, fontSize: 12, fontWeight: "700" },
   ambientGlowTop: { position: "absolute", top: -90, right: -170, width: 480, height: 480, borderRadius: 240, backgroundColor: "rgba(76,173,136,0.23)", shadowColor: "#7DE0B5", shadowOpacity: 0.38, shadowRadius: 100 },
   ambientGlowBottom: { position: "absolute", bottom: -140, left: -170, width: 440, height: 440, borderRadius: 220, backgroundColor: "rgba(68,139,145,0.19)", shadowColor: "#7FC9CF", shadowOpacity: 0.32, shadowRadius: 100 },
