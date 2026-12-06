@@ -16,6 +16,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { AnimatedScreen } from "../components/AnimatedScreen";
 
 type MethodKey = PrayerCalculationMethod;
 type MadhabKey = AsrMadhab;
@@ -188,6 +189,7 @@ export default function PrayerTimesScreen() {
   }).format(now);
 
   return (
+    <AnimatedScreen>
     <SafeAreaView style={styles.safe}>
       <StatusBar style="light" />
       <View pointerEvents="none" style={styles.glow} />
@@ -356,6 +358,7 @@ export default function PrayerTimesScreen() {
         </View>
       </ScrollView>
     </SafeAreaView>
+    </AnimatedScreen>
   );
 }
 
