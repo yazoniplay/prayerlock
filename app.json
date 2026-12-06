@@ -12,7 +12,13 @@
       "baseUrl": "/prayerlock"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow PrayerLock to use your location to calculate accurate prayer times."
+        }
+      ]
     ],
     "android": {
       "package": "com.prayerlock.app",
