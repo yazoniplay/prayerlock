@@ -228,7 +228,7 @@ export default function HomeScreen() {
 
         <View style={styles.hero}>
           <Svg pointerEvents="none" style={styles.heroArch} viewBox="0 0 1000 380" preserveAspectRatio="none">
-            <Path d="M0 76 C190 76 330 69 415 24 Q500 -28 585 24 C670 69 810 76 1000 76 L1000 380 L0 380 Z" fill={C.green} stroke="rgba(226,193,138,0.42)" strokeWidth="2" />
+            <Path d="M0 42 C190 42 330 26 415 0 Q500 -42 585 0 C670 26 810 42 1000 42 L1000 360 Q1000 380 980 380 L20 380 Q0 380 0 360 Z" fill={C.green} stroke="rgba(226,193,138,0.42)" strokeWidth="2" />
           </Svg>
           <Svg pointerEvents="none" style={styles.heroPattern} viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice">
             {[0,100,200].map((x) => [0,100].map((y) => <Polygon key={String(x)+String(y)} points="95,50 66.6,56.9 81.8,81.8 56.9,66.6 50,95 43.1,66.6 18.2,81.8 33.4,56.9 5,50 33.4,43.1 18.2,18.2 43.1,33.4 50,5 56.9,33.4 81.8,18.2 66.6,43.1" transform={"translate("+x+" "+y+")"} fill="none" stroke="#d4af7a" strokeWidth="1.2" strokeOpacity="0.1" />))}
@@ -516,7 +516,7 @@ const createStyles = (C: typeof DARK | typeof LIGHT) => StyleSheet.create({
   welcomeTitle: { color: C.ink, fontSize: 29, fontWeight: "800", letterSpacing: -1, marginTop: 5 },
   welcomeSubtitle: { color: C.muted, fontSize: 13, marginTop: 5 },
   welcomeIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: C.pale, borderWidth: 1, borderColor: C.line, alignItems: "center", justifyContent: "center" },
-  hero: { backgroundColor: C.green, padding: 25, paddingTop: 54, marginBottom: 26, overflow: "hidden", borderRadius: 18, minHeight: 260 },
+  hero: { backgroundColor: "transparent", padding: 25, paddingTop: 58, marginBottom: 26, overflow: "hidden", borderRadius: 18, minHeight: 260 },
   heroArch: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, width: "100%", height: "100%" },
   heroPattern: { position: "absolute", right: 8, top: 58, width: 290, height: 190 },
   heroTop: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 10 },
