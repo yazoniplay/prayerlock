@@ -152,7 +152,7 @@ function GlassSurface({
   return (
     <View style={[styles.surfacePanel, style]}>
       <BlurView
-        intensity={Platform.OS === "web" ? 28 : 78}
+        intensity={Platform.OS === "web" ? 22 : 52}
         tint="dark"
         style={[StyleSheet.absoluteFill, WEB_GLASS_FILTER]}
       />
@@ -197,7 +197,7 @@ function GlassInset({
   return (
     <View style={[styles.glassInset, style]}>
       <BlurView
-        intensity={Platform.OS === "web" ? 28 : 62}
+        intensity={Platform.OS === "web" ? 18 : 38}
         tint="dark"
         style={[StyleSheet.absoluteFill, WEB_GLASS_FILTER]}
       />
