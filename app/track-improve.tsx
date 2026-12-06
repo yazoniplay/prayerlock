@@ -29,6 +29,8 @@ const C = {
   line: "rgba(224,245,232,0.13)",
 };
 
+function arabicPrayerName(name: string) { switch (name) { case "Fajr": return "الفجر"; case "Dhuhr": return "الظهر"; case "Asr": return "العصر"; case "Maghrib": return "المغرب"; case "Isha": return "العشاء"; default: return ""; } }
+
 function dateAtOffset(offset: number) {
   const date = new Date();
   date.setHours(12, 0, 0, 0);
@@ -175,7 +177,7 @@ export default function TrackImproveScreen() {
                   <View style={[styles.prayerSymbol, checked && styles.prayerSymbolChecked]}>
                     {busy ? <ActivityIndicator size="small" color={C.night} /> : <Ionicons name={checked ? "checkmark" : "ellipse-outline"} size={18} color={checked ? C.night : C.muted} />}
                   </View>
-                  <Text style={[styles.prayerName, checked && styles.prayerNameChecked]}>{prayer}</Text>
+                  <View style={styles.prayerNameCopy}><Text style={styles.prayerArabic}>{arabicPrayerName(prayer)}</Text><Text style={[styles.prayerName, checked && styles.prayerNameChecked]}>{prayer}</Text></View>
                   <Text style={[styles.prayerStatus, checked && styles.prayerStatusChecked]}>{checked ? "PRAYED" : "NOT LOGGED"}</Text>
                   <Ionicons name="chevron-forward" size={15} color="#789285" />
                 </Pressable>
@@ -253,7 +255,9 @@ const styles = StyleSheet.create({
   lastPrayerRow: { borderBottomWidth: 0 },
   prayerSymbol: { width: 31, height: 31, borderRadius: 11, borderWidth: 1, borderColor: "rgba(183,228,207,0.24)", alignItems: "center", justifyContent: "center" },
   prayerSymbolChecked: { backgroundColor: C.mint, borderColor: C.mint },
-  prayerName: { color: C.ivory, fontSize: 13, fontWeight: "600", flex: 1 },
+  prayerNameCopy: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10 },
+  prayerArabic: { color: C.gold, fontSize: 16, fontFamily: "Noto Naskh Arabic" },
+  prayerName: { color: C.ivory, fontSize: 13, fontWeight: "600" },
   prayerNameChecked: { color: C.mint },
   prayerStatus: { color: "#7F9789", fontSize: 7, fontWeight: "800", letterSpacing: 0.8 },
   prayerStatusChecked: { color: C.mint },
