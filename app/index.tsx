@@ -158,30 +158,29 @@ function GlassSurface({
       />
       <LinearGradient
         colors={[
-          "rgba(183,228,207,0.075)",
-          "rgba(45,128,97,0.045)",
-          "rgba(6,23,19,0.025)",
+          "rgba(24,104,75,0.20)",
+          "rgba(10,48,37,0.10)",
+          "rgba(3,18,14,0.16)",
         ]}
-        locations={[0, 0.42, 1]}
-        start={{ x: 0.08, y: 0 }}
-        end={{ x: 0.92, y: 1 }}
+        locations={[0, 0.48, 1]}
+        start={{ x: 0.04, y: 0 }}
+        end={{ x: 0.96, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
       <LinearGradient
         pointerEvents="none"
         colors={[
-          "rgba(224,245,232,0.085)",
-          "rgba(183,228,207,0.025)",
-          "rgba(183,228,207,0)",
+          "rgba(190,255,224,0.075)",
+          "rgba(74,184,137,0.025)",
+          "rgba(74,184,137,0)",
         ]}
-        locations={[0, 0.34, 1]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0.8 }}
+        locations={[0, 0.26, 1]}
+        start={{ x: 0.02, y: 0 }}
+        end={{ x: 0.86, y: 0.92 }}
         style={StyleSheet.absoluteFill}
       />
-      <View pointerEvents="none" style={styles.surfaceSpotlight} />
+      <View pointerEvents="none" style={styles.surfaceRefraction} />
       <View pointerEvents="none" style={styles.surfaceTopHighlight} />
-      <View pointerEvents="none" style={styles.surfaceSideHighlight} />
       <View pointerEvents="none" style={styles.surfaceBottomHighlight} />
       {children}
     </View>
@@ -204,14 +203,15 @@ function GlassInset({
       />
       <LinearGradient
         colors={[
-          "rgba(183,228,207,0.065)",
-          "rgba(45,128,97,0.035)",
-          "rgba(6,23,19,0.018)",
+          "rgba(40,132,94,0.14)",
+          "rgba(8,42,31,0.075)",
+          "rgba(3,18,14,0.12)",
         ]}
-        start={{ x: 0.1, y: 0 }}
-        end={{ x: 0.9, y: 1 }}
+        start={{ x: 0.06, y: 0 }}
+        end={{ x: 0.94, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
+      <View pointerEvents="none" style={styles.insetRefraction} />
       <View pointerEvents="none" style={styles.glassInsetTop} />
       <View pointerEvents="none" style={styles.glassInsetBottom} />
       {children}
@@ -306,9 +306,9 @@ export default function HomeScreen() {
                 <BlurView intensity={Platform.OS === "web" ? 28 : 78} tint="dark" style={[StyleSheet.absoluteFill, WEB_GLASS_FILTER]} />
                 <LinearGradient
                   colors={[
-                    "rgba(183,228,207,0.075)",
-                    "rgba(45,128,97,0.045)",
-                    "rgba(6,23,19,0.035)",
+                    "rgba(38,132,96,0.16)",
+                    "rgba(8,43,32,0.08)",
+                    "rgba(3,18,14,0.12)",
                   ]}
                   start={{ x: 0.05, y: 0 }}
                   end={{ x: 0.95, y: 1 }}
@@ -424,7 +424,7 @@ export default function HomeScreen() {
             <GlassSurface style={styles.lockPanel}>
               <GlassInset style={styles.lockArtwork}>
                 <LinearGradient
-                  colors={["rgba(255,255,255,0.20)", "rgba(255,255,255,0.025)"]}
+                  colors={["rgba(46,145,103,0.16)", "rgba(4,24,18,0.035)"]}
                   style={StyleSheet.absoluteFill}
                 />
                 <View style={styles.lockRingOuter} />
@@ -500,9 +500,9 @@ export default function HomeScreen() {
               />
               <LinearGradient
                 colors={[
-                  "rgba(183,228,207,0.075)",
-                  "rgba(227,197,138,0.045)",
-                  "rgba(6,23,19,0.035)",
+                  "rgba(32,118,84,0.17)",
+                  "rgba(174,142,82,0.035)",
+                  "rgba(3,18,14,0.13)",
                 ]}
                 start={{ x: 0.05, y: 0 }}
                 end={{ x: 0.95, y: 1 }}
@@ -565,8 +565,8 @@ const styles = StyleSheet.create({
   },
   headerBadge: {
     flexDirection: "row", alignItems: "center", gap: 7,
-    borderWidth: 1, borderColor: "rgba(255,255,255,0.24)",
-    backgroundColor: "rgba(255,255,255,0.09)", borderRadius: 30,
+    borderWidth: 1, borderColor: "rgba(178,255,218,0.14)",
+    backgroundColor: "rgba(5,28,21,0.12)", borderRadius: 30,
     paddingHorizontal: 10, paddingVertical: 7,
   },
   headerBadgeDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: C.gold },
@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
     marginTop: 25, paddingTop: 15, borderTopWidth: 1, borderTopColor: "rgba(222,244,230,0.13)",
     flexDirection: "row", alignItems: "center", gap: 10,
   },
-  heroFootIcon: { width: 30, height: 30, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.12)" },
+  heroFootIcon: { width: 30, height: 30, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(5,34,25,0.16)" },
   heroFootText: { color: "#B7CBBE", fontSize: 10 },
   sectionHeadingRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 13 },
   sectionKicker: { color: C.gold, fontSize: 8, letterSpacing: 1.8, fontWeight: "700", marginBottom: 5 },
@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
   locationChipText: { color: C.mint, fontSize: 7, fontWeight: "700", letterSpacing: 0.9 },
   prayerPanel: { padding: 18, marginBottom: 30 },
   prayerPanelTop: { flexDirection: "row", alignItems: "center", gap: 14 },
-  prayerIconLarge: { width: 48, height: 48, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.24)", backgroundColor: "rgba(6,23,19,0.12)", alignItems: "center", justifyContent: "center" },
+  prayerIconLarge: { width: 48, height: 48, borderRadius: 16, borderWidth: 1, borderColor: "rgba(178,255,218,0.14)", backgroundColor: "rgba(6,23,19,0.12)", alignItems: "center", justifyContent: "center" },
   prayerPanelCopy: { flex: 1 },
   prayerPanelTitle: { color: C.ivory, fontSize: 14, fontWeight: "600" },
   prayerPanelDescription: { color: C.muted, fontSize: 10, lineHeight: 16, marginTop: 5 },
@@ -656,7 +656,7 @@ const styles = StyleSheet.create({
   comingBadge: { borderRadius: 20, paddingHorizontal: 9, paddingVertical: 6, backgroundColor: "rgba(6,23,19,0.10)", borderWidth: 1, borderColor: "rgba(224,245,232,0.15)" },
   comingBadgeText: { color: C.gold, fontSize: 7, fontWeight: "700", letterSpacing: 0.9 },
   lockPanel: { padding: 19, flexDirection: "row", alignItems: "center", gap: 17, marginBottom: 25 },
-  lockArtwork: { width: 86, height: 96, borderRadius: 23, borderWidth: 1, borderColor: "rgba(255,255,255,0.26)", backgroundColor: "rgba(255,255,255,0.10)", alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  lockArtwork: { width: 86, height: 96, borderRadius: 23, borderWidth: 1, borderColor: "rgba(178,255,218,0.16)", backgroundColor: "rgba(5,34,25,0.14)", alignItems: "center", justifyContent: "center", overflow: "hidden" },
   lockRingOuter: { position: "absolute", width: 72, height: 72, borderRadius: 36, borderWidth: 1, borderColor: "rgba(227,197,138,0.24)" },
   lockRingInner: { position: "absolute", width: 53, height: 53, borderRadius: 27, borderWidth: 1, borderColor: "rgba(183,228,207,0.18)" },
   lockContent: { flex: 1 },
