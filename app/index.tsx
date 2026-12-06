@@ -217,9 +217,18 @@ export default function HomeScreen() {
                 <Text style={styles.brandTagline}>A MOMENT FOR WHAT MATTERS</Text>
               </View>
             </View>
-            <View style={styles.headerBadge}>
-              <View style={styles.headerBadgeDot} />
-              <Text style={styles.headerBadgeText}>BETA EXPERIENCE</Text>
+            <View style={styles.headerActions}>
+              <View style={styles.headerBadge}>
+                <View style={styles.headerBadgeDot} />
+                <Text style={styles.headerBadgeText}>BETA EXPERIENCE</Text>
+              </View>
+              <TactilePressable
+                accessibilityLabel="About PrayerLock"
+                onPress={() => setShowInfo(true)}
+                style={styles.headerInfoButton}
+              >
+                <Ionicons name="information-outline" size={17} color={C.ivory} />
+              </TactilePressable>
             </View>
           </View>
         </MotionSection>
@@ -421,6 +430,8 @@ const styles = StyleSheet.create({
   brandMarkGradient: { flex: 1, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   brandName: { color: C.ivory, fontSize: 18, fontWeight: "700", letterSpacing: 0.1 },
   brandTagline: { color: "#A6BDAF", fontSize: 8, letterSpacing: 1.65, marginTop: 4, fontWeight: "600" },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: 9 },
+  headerInfoButton: { width: 34, height: 34, borderRadius: 12, borderWidth: 1, borderColor: C.line, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.045)" },
   headerBadge: {
     flexDirection: "row", alignItems: "center", gap: 7,
     borderWidth: 1, borderColor: "rgba(227,197,138,0.24)",
