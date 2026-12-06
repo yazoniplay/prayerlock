@@ -1,9 +1,21 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import { Animated, Easing, View, useReducedMotion } from "react-native";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AccessibilityInfo, Animated, Easing } from "react-native";
 
 export function AnimatedScreen({ children }: { children: ReactNode }) {
   const progress = useRef(new Animated.Value(0)).current;
-  const reduceMotion = useReducedMotion();
+  const [reduceMotion, setReduceMotion] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      if (mounted) setReduceMotion(enabled);
+    }).catch(() => undefined);
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduceMotion);
+    return () => {
+      mounted = false;
+      subscription.remove();
+    };
+  }, []);
 
   useEffect(() => {
     if (reduceMotion) {
@@ -30,42 +42,6 @@ export function AnimatedScreen({ children }: { children: ReactNode }) {
       }}
     >
       {children}
-    </Animated.View>
-  );
-}
-
-export function AnimatedPressable({
-  children,
-  onPress,
-  style,
-  disabled,
-  accessibilityRole,
-  accessibilityLabel,
-}: {
-  children: ReactNode;
-  onPress?: () => void;
-  style?: object;
-  disabled?: boolean;
-  accessibilityRole?: "button" | "checkbox";
-  accessibilityLabel?: string;
-}) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const reduceMotion = useReducedMotion();
-
-  const pressIn = () => {
-    if (reduceMotion || disabled) return;
-    Animated.spring(scale, { toValue: 0.975, speed: 28, bounciness: 4, useNativeDriver: true }).start();
-  };
-  const pressOut = () => {
-    if (reduceMotion) return;
-    Animated.spring(scale, { toValue: 1, speed: 24, bounciness: 7, useNativeDriver: true }).start();
-  };
-
-  return (
-    <Animated.View style={[{ transform: [{ scale }] }, style]}>
-      <View>
-        {children}
-      </View>
     </Animated.View>
   );
 }
