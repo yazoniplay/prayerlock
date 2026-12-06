@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   ActivityIndicator,
   Pressable,
@@ -25,19 +26,12 @@ import {
   type PrayerLog,
 } from "../lib/prayer-tracking";
 
-const C = {
-  page: "#F5F6F1",
-  white: "#FFFFFF",
-  ink: "#172B22",
-  muted: "#718078",
-  faint: "#A0AAA3",
-  green: "#174B37",
-  green2: "#236447",
-  pale: "#E8F1EA",
-  gold: "#D8B978",
-  line: "#E7EBE6",
-  soft: "#F0F4EF",
-};
+const DARK = { page: "#0A1F1A", white: "#102A23", ink: "#F2EBDD", muted: "#A7B8AD", faint: "#71877B", green: "#123B2F", green2: "#D9B77A", pale: "#18382D", gold: "#E2C18A", line: "rgba(224,205,166,0.16)", soft: "#18362C" };
+const LIGHT = { page: "#F1EBDD", white: "#E7DDC9", ink: "#18352A", muted: "#65796D", faint: "#87978B", green: "#174B37", green2: "#9B733E", pale: "#E6D9C1", gold: "#9B733E", line: "rgba(70,83,67,0.17)", soft: "#E9E0D0" };
+const THEME_KEY = "@prayerlock/theme/v1";
+function arabicPrayerName(name: string) {
+  switch (name) { case "Fajr": return "الفجر"; case "Dhuhr": return "الظهر"; case "Asr": return "العصر"; case "Maghrib": return "المغرب"; case "Isha": return "العشاء"; default: return ""; }
+}
 
 function formatTime(date: Date) {
   return new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(date);
@@ -65,18 +59,18 @@ function methodLabel(method: PrayerPreferences["method"]) {
   }
 }
 
-function SectionTitle({ title, detail }: { title: string; detail?: string }) {
-  return (
-    <View style={styles.sectionTitleRow}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      {detail ? <Text style={styles.sectionDetail}>{detail}</Text> : null}
-    </View>
-  );
+function SectionTitle({ title, detail, rowStyle, titleStyle, detailStyle }: { title: string; detail?: string; rowStyle: object; titleStyle: object; detailStyle: object }) {
+  return <View style={rowStyle}><Text style={titleStyle}>{title}</Text>{detail ? <Text style={detailStyle}>{detail}</Text> : null}</View>;
 }
 
 export default function HomeScreen() {
   const { width } = useWindowDimensions();
   const wide = width >= 820;
+  const [isDark, setIsDark] = useState(true);
+  const C = isDark ? DARK : LIGHT;
+  const styles = useMemo(() => createStyles(C), [isDark]);
+  useEffect(() => { let active = true; AsyncStorage.getItem(THEME_KEY).then((value) => { if (active && value === "light") setIsDark(false); }).catch(() => undefined); return () => { active = false; }; }, []);
+  const toggleTheme = async () => { const next = !isDark; setIsDark(next); try { await AsyncStorage.setItem(THEME_KEY, next ? "dark" : "light"); } catch { /* local preference is optional */ } };
   const [now, setNow] = useState(() => new Date());
   const [preferences, setPreferences] = useState<PrayerPreferences | null>(null);
   const [todayLog, setTodayLog] = useState<PrayerLog>({ date: "", completed: [] });
@@ -175,9 +169,10 @@ export default function HomeScreen() {
   return (
     <AnimatedScreen>
     <SafeAreaView style={styles.safe}>
-      <StatusBar style="dark" />
+      <StatusBar style={isDark ? "light" : "dark"} />
       <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
+          <Pressable accessibilityRole="button" accessibilityLabel={isDark ? "Switch to light theme" : "Switch to dark theme"} onPress={toggleTheme} style={styles.themeButton}><Ionicons name={isDark ? "sunny-outline" : "moon-outline"} size={17} color={C.gold} /><Text style={styles.themeButtonText}>{isDark ? "LIGHT" : "DARK"}</Text></Pressable>
           <Link href="/settings" asChild>
             <Pressable accessibilityRole="button" style={styles.settingsButton}>
               <Ionicons name="settings-outline" size={18} color={C.ink} />
@@ -192,10 +187,10 @@ export default function HomeScreen() {
             <Text style={styles.welcomeTitle}>Assalamu alaikum.</Text>
             <Text style={styles.welcomeSubtitle}>Make space for what matters today.</Text>
           </View>
-          <View style={styles.welcomeIcon}><Ionicons name="sunny-outline" size={24} color={C.green} /></View>
+          <View style={styles.welcomeIcon}><Ionicons name="moon" size={23} color={C.gold} /></View>
         </View>
 
-        <View style={styles.hero}>
+        <View style={styles.hero}><Text pointerEvents="none" style={styles.heroPattern}>۞</Text>
           <View style={styles.heroTop}>
             <View style={styles.heroLabelWrap}>
               <View style={styles.liveDot} />
@@ -207,6 +202,7 @@ export default function HomeScreen() {
             <>
               <View style={styles.heroMain}>
                 <View style={styles.heroPrayerCopy}>
+                  <Text style={styles.heroPrayerArabic}>{arabicPrayerName(nextPrayer.name)}</Text>
                   <Text style={styles.heroPrayerName}>{nextPrayer.name}</Text>
                   <Text style={styles.heroPrayerTime}>{formatTime(nextPrayer.time)}</Text>
                 </View>
@@ -248,7 +244,7 @@ export default function HomeScreen() {
         <View style={[styles.columns, wide && styles.columnsWide]}>
           <View style={[styles.primaryColumn, wide && styles.columnWide]}>
             <View style={styles.sectionBlock}>
-              <SectionTitle title="Today's prayers" detail={loading ? "Loading…" : `${loggedCount} of 5 logged`} />
+              <SectionTitle title="Today's prayers" detail={loading ? "Loading…" : `${loggedCount} of 5 logged`} rowStyle={styles.sectionTitleRow} titleStyle={styles.sectionTitle} detailStyle={styles.sectionDetail} />
               <View style={styles.progressCard}>
                 <View style={styles.progressTop}>
                   <View>
@@ -265,6 +261,7 @@ export default function HomeScreen() {
                         <View style={[styles.prayerProgressIcon, done && styles.prayerProgressIconDone]}>
                           <Ionicons name={done ? "checkmark" : "ellipse-outline"} size={16} color={done ? C.white : C.faint} />
                         </View>
+                        <Text style={[styles.prayerProgressArabic, done && styles.prayerProgressNameDone]}>{arabicPrayerName(name)}</Text>
                         <Text style={[styles.prayerProgressName, done && styles.prayerProgressNameDone]}>{name}</Text>
                       </View>
                     );
@@ -280,7 +277,7 @@ export default function HomeScreen() {
             </View>
 
             <View style={styles.sectionBlock}>
-              <SectionTitle title="Prayer schedule" detail={preferences?.area || "Location required"} />
+              <SectionTitle title="Prayer schedule" detail={preferences?.area || "Location required"} rowStyle={styles.sectionTitleRow} titleStyle={styles.sectionTitle} detailStyle={styles.sectionDetail} />
               <View style={styles.scheduleCard}>
                 {preferences && prayerRows.length > 0 ? prayerRows.map((row) => {
                   const isNext = row.isPrayer && nextPrayer?.name === row.name &&
@@ -290,7 +287,7 @@ export default function HomeScreen() {
                     <View key={row.name} style={[styles.scheduleRow, isNext && styles.scheduleRowNext]}>
                       <View style={styles.scheduleNameWrap}>
                         <View style={[styles.scheduleDot, isNext && styles.scheduleDotNext, !row.isPrayer && styles.scheduleDotSunrise]} />
-                        <Text style={[styles.scheduleName, isNext && styles.scheduleNameNext, !row.isPrayer && styles.scheduleNameSunrise]}>{row.name}</Text>
+                        <View style={styles.scheduleNameCopy}><Text style={styles.scheduleArabic}>{arabicPrayerName(row.name)}</Text><Text style={[styles.scheduleName, isNext && styles.scheduleNameNext, !row.isPrayer && styles.scheduleNameSunrise]}>{row.name}</Text></View>
                         {isNext ? <Text style={styles.nextTag}>NEXT</Text> : null}
                         {isPassed ? <Text style={styles.passedTag}>PASSED</Text> : null}
                       </View>
@@ -357,7 +354,7 @@ export default function HomeScreen() {
                   {weekDays.map((day) => (
                     <View key={day.key} style={styles.weekDay}>
                       <View style={styles.weekBarTrack}>
-                        <View style={[styles.weekBarFill, { height: `${Math.max(7, (day.count / 5) * 100)}%` }, day.isToday && styles.weekBarToday]} />
+                        <View style={[styles.weekBarFill, { height: `${(day.count / 5) * 100}%` }, day.isToday && styles.weekBarToday]} />
                       </View>
                       <Text style={[styles.weekDayLabel, day.isToday && styles.weekDayLabelToday]}>{day.label}</Text>
                       <Text style={styles.weekDayCount}>{day.count}</Text>
@@ -453,7 +450,7 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (C: typeof DARK) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.page },
   page: { width: "100%", maxWidth: 1120, alignSelf: "center", paddingHorizontal: 26, paddingTop: 18, paddingBottom: 48 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 25, borderBottomWidth: 1, borderBottomColor: C.line },
