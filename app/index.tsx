@@ -42,7 +42,7 @@ const PRAYER_ICONS = {
   Fajr: "partly-sunny-outline",
   Dhuhr: "sunny-outline",
   Asr: "partly-sunny-outline",
-  Maghrib: "sunset-outline",
+  Maghrib: "cloudy-night-outline",
   Isha: "moon-outline",
 } as const;
 
