@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Link, useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { AnimatedScreen } from "../components/AnimatedScreen";
 import {
   getCompletionStreak,
   getMonthCompletion,
@@ -95,6 +96,7 @@ export default function TrackImproveScreen() {
   const days = Array.from({ length: 7 }, (_, index) => dateAtOffset(6 - index));
 
   return (
+    <AnimatedScreen>
     <SafeAreaView style={styles.safe}>
       <StatusBar style="light" />
       <LinearGradient colors={[C.emerald, C.deep, C.night, "#04100D"]} locations={[0, 0.3, 0.75, 1]} style={StyleSheet.absoluteFill} />
@@ -212,6 +214,7 @@ export default function TrackImproveScreen() {
         </Link>
       </ScrollView>
     </SafeAreaView>
+    </AnimatedScreen>
   );
 }
 
