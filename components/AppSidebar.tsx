@@ -60,14 +60,6 @@ function SidebarContents({
             <Text style={styles.brandCaption}>A MOMENT FOR WHAT MATTERS</Text>
           </View>
         ) : null}
-        {collapsed ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Expand sidebar"
-            onPress={() => {}}
-            style={styles.hiddenControl}
-          />
-        ) : null}
       </View>
 
       <ScrollView style={styles.navigation} contentContainerStyle={styles.navigationContent} showsVerticalScrollIndicator={false}>
