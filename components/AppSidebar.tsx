@@ -29,7 +29,7 @@ const NAVIGATION = [
     items: [
       { label: "Overview", path: "/", icon: "grid-outline" as const },
       { label: "Prayer times", path: "/prayer-times", icon: "time-outline" as const },
-      { label: "Track & improve", path: "/track-improve", icon: "stats-chart-outline" as const },
+      { label: "Track & improve", path: "/track-improve", icon: "footsteps-outline" as const },
     ],
   },
 ];
