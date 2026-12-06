@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Coordinates } from "adhan";
-import { createPrayerTimes, type PrayerCalculationMethod, type AsrMadhab } from "../lib/prayer-times";
+import { createPrayerTimes, type PrayerCalculationMethod, type AsrMadhab, type HighLatitudeAdjustment } from "../lib/prayer-times";
 import * as Location from "expo-location";
 import { Link } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -18,6 +18,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 type MethodKey = PrayerCalculationMethod;
 type MadhabKey = AsrMadhab;
+type HighLatitudeKey = HighLatitudeAdjustment;
 type PrayerName = "Fajr" | "Sunrise" | "Dhuhr" | "Asr" | "Maghrib" | "Isha";
 
 type PrayerRow = {
@@ -62,8 +63,8 @@ function formatCountdown(milliseconds: number) {
   return `${minutes}m`;
 }
 
-function getPrayerRows(coordinates: Coordinates, date: Date, method: MethodKey, madhab: MadhabKey): PrayerRow[] {
-  const times = createPrayerTimes(coordinates.latitude, coordinates.longitude, date, method, madhab);
+function getPrayerRows(coordinates: Coordinates, date: Date, method: MethodKey, madhab: MadhabKey, highLatitude: HighLatitudeKey): PrayerRow[] {
+  const times = createPrayerTimes(coordinates.latitude, coordinates.longitude, date, method, madhab, highLatitude);
   return [
     { name: "Fajr", time: times.fajr, isPrayer: true },
     { name: "Sunrise", time: times.sunrise, isPrayer: false },
@@ -79,6 +80,7 @@ export default function PrayerTimesScreen() {
   const [area, setArea] = useState("Location not connected");
   const [method, setMethod] = useState<MethodKey>("mwl");
   const [madhab, setMadhab] = useState<MadhabKey>("shafi");
+  const [highLatitude, setHighLatitude] = useState<HighLatitudeKey>("middleOfTheNight");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [now, setNow] = useState(new Date());
@@ -130,17 +132,17 @@ export default function PrayerTimesScreen() {
 
   const todayRows = useMemo(() => {
     if (!coordinates) return [];
-    return getPrayerRows(coordinates, now, method, madhab);
-  }, [coordinates, now, method, madhab]);
+    return getPrayerRows(coordinates, now, method, madhab, highLatitude);
+  }, [coordinates, now, method, madhab, highLatitude]);
 
   const nextPrayer = useMemo(() => {
     const next = todayRows.find((row) => row.isPrayer && row.time.getTime() > now.getTime());
     if (next) return next;
     if (!coordinates) return null;
     const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    const tomorrowRows = getPrayerRows(coordinates, tomorrow, method, madhab);
+    const tomorrowRows = getPrayerRows(coordinates, tomorrow, method, madhab, highLatitude);
     return tomorrowRows.find((row) => row.name === "Fajr") ?? null;
-  }, [coordinates, todayRows, now, method, madhab]);
+  }, [coordinates, todayRows, now, method, madhab, highLatitude]);
 
   const dateLabel = new Intl.DateTimeFormat(undefined, {
     weekday: "long",
@@ -269,6 +271,27 @@ export default function PrayerTimesScreen() {
             </Pressable>
           ))}
 
+          <View style={styles.settingsDivider} />
+          <Text style={styles.cardTitle}>High-latitude adjustment</Text>
+          <Text style={styles.bodySmall}>Important in places with very long summer days or short nights. Follow the rule used by your local mosque.</Text>
+          {([
+            ["middleOfTheNight", "Middle of the night"],
+            ["seventhOfTheNight", "One seventh of the night"],
+            ["twilightAngle", "Twilight angle"],
+          ] as [HighLatitudeKey, string][]).map(([value, label]) => (
+            <Pressable
+              key={value}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: highLatitude === value }}
+              onPress={() => setHighLatitude(value)}
+              style={styles.optionRow}
+            >
+              <Text style={styles.optionTitle}>{label}</Text>
+              <View style={[styles.radio, highLatitude === value && styles.radioSelected]}>
+                {highLatitude === value ? <View style={styles.radioDot} /> : null}
+              </View>
+            </Pressable>
+          ))}
           <View style={styles.settingsDivider} />
           <Text style={styles.cardTitle}>Asr calculation</Text>
           <Text style={styles.bodySmall}>Select the madhab setting used for the Asr time.</Text>
