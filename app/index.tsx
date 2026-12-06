@@ -139,7 +139,7 @@ const WEB_GLASS_FILTER =
     ? ({
         backdropFilter: "blur(28px) saturate(180%)",
         WebkitBackdropFilter: "blur(28px) saturate(180%)",
-      } as object)
+      } as any)
     : undefined;
 
 function GlassSurface({
@@ -361,7 +361,7 @@ export default function HomeScreen() {
               <View style={styles.heroFoot}>
                 <GlassInset style={styles.heroFootIcon}>
                   <Ionicons name="heart-outline" size={17} color={C.gold} />
-                </View>
+                </GlassInset>
                 <Text style={styles.heroFootText}>Designed around intention, not pressure.</Text>
               </View>
             </GlassSurface>
@@ -383,7 +383,7 @@ export default function HomeScreen() {
               <View style={styles.prayerPanelTop}>
                 <GlassInset style={styles.prayerIconLarge}>
                   <Ionicons name="time-outline" size={23} color={C.gold} />
-                </View>
+                </GlassInset>
                 <View style={styles.prayerPanelCopy}>
                   <Text style={styles.prayerPanelTitle}>A schedule made for you</Text>
                   <Text style={styles.prayerPanelDescription}>
@@ -396,7 +396,7 @@ export default function HomeScreen() {
               <View style={styles.prayerEmptyState}>
                 <GlassInset style={styles.prayerEmptyIcon}>
                   <Ionicons name="navigate-outline" size={17} color={C.mint} />
-                </View>
+                </GlassInset>
                 <Text style={styles.prayerEmptyText}>
                   Accurate prayer times are not configured yet.
                 </Text>
@@ -424,13 +424,13 @@ export default function HomeScreen() {
             <GlassSurface style={styles.lockPanel}>
               <GlassInset style={styles.lockArtwork}>
                 <LinearGradient
-                  colors={["rgba(227,197,138,0.25)", "rgba(227,197,138,0.035)"]}
+                  colors={["rgba(255,255,255,0.20)", "rgba(255,255,255,0.025)"]}
                   style={StyleSheet.absoluteFill}
                 />
                 <View style={styles.lockRingOuter} />
                 <View style={styles.lockRingInner} />
                 <Ionicons name="lock-closed" size={25} color={C.gold} />
-              </View>
+              </GlassInset>
               <View style={styles.lockContent}>
                 <Text style={styles.lockTitle}>Protect your prayer time.</Text>
                 <Text style={styles.lockDescription}>
@@ -450,7 +450,7 @@ export default function HomeScreen() {
             <GlassSurface style={styles.promisePanel}>
               <GlassInset style={styles.promiseIcon}>
                 <Ionicons name="flower-outline" size={20} color={C.mint} />
-              </View>
+              </GlassInset>
               <View style={styles.promiseCopy}>
                 <Text style={styles.promiseTitle}>Built with care.</Text>
                 <Text style={styles.promiseText}>
@@ -482,7 +482,7 @@ export default function HomeScreen() {
           <GlassSurface style={styles.infoCard}>
             <GlassInset style={styles.infoIcon}>
               <Ionicons name="information-circle-outline" size={22} color={C.gold} />
-            </View>
+            </GlassInset>
             <Text style={styles.infoTitle}>PrayerLock is being built.</Text>
             <Text style={styles.infoBody}>
               We are not showing estimated prayer times or sample Quran
