@@ -15,8 +15,10 @@ import {
   type PressableProps,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useEffect, useRef, useState } from "react";
-import { Link } from "expo-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useFocusEffect } from "expo-router";
+import { getPrayerSchedule, type PrayerScheduleEntry } from "../lib/prayer-times";
+import { loadPrayerPreferences, type PrayerPreferences } from "../lib/prayer-preferences";
 
 const C = {
   night: "#061713",
@@ -30,6 +32,22 @@ const C = {
   muted: "#A6BDB0",
   line: "rgba(224, 245, 232, 0.14)",
 };
+
+function formatPrayerTime(date: Date) {
+  return new Intl.DateTimeFormat(undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function formatPrayerCountdown(milliseconds: number) {
+  const totalMinutes = Math.max(0, Math.floor(milliseconds / 60000));
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return hours > 0
+    ? `${hours}h ${String(minutes).padStart(2, "0")}m`
+    : `${minutes}m`;
+}
 
 function useMotionPreference() {
   const [reduced, setReduced] = useState(false);
@@ -212,7 +230,71 @@ function GlassInset({
 export default function HomeScreen() {
   const reduced = useMotionPreference();
   const [showInfo, setShowInfo] = useState(false);
+  const [prayerPreferences, setPrayerPreferences] = useState<PrayerPreferences | null>(null);
+  const [prayerNow, setPrayerNow] = useState(new Date());
   const ambient = useRef(new Animated.Value(0)).current;
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      loadPrayerPreferences()
+        .then((saved) => {
+          if (active) setPrayerPreferences(saved);
+        })
+        .catch(() => {
+          if (active) setPrayerPreferences(null);
+        });
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
+
+  useEffect(() => {
+    const interval = setInterval(() => setPrayerNow(new Date()), 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const dashboardPrayerRows = useMemo<PrayerScheduleEntry[]>(() => {
+    if (!prayerPreferences) return [];
+    try {
+      return getPrayerSchedule(
+        prayerPreferences.latitude,
+        prayerPreferences.longitude,
+        prayerNow,
+        prayerPreferences.method,
+        prayerPreferences.madhab,
+        prayerPreferences.highLatitude,
+      );
+    } catch {
+      return [];
+    }
+  }, [prayerPreferences, prayerNow]);
+
+  const dashboardNextPrayer = useMemo(() => {
+    const next = dashboardPrayerRows.find(
+      (row) => row.isPrayer && row.time.getTime() > prayerNow.getTime(),
+    );
+    if (next) return next;
+    if (!prayerPreferences) return null;
+    try {
+      const tomorrow = new Date(
+        prayerNow.getFullYear(),
+        prayerNow.getMonth(),
+        prayerNow.getDate() + 1,
+      );
+      return getPrayerSchedule(
+        prayerPreferences.latitude,
+        prayerPreferences.longitude,
+        tomorrow,
+        prayerPreferences.method,
+        prayerPreferences.madhab,
+        prayerPreferences.highLatitude,
+      ).find((row) => row.name === "Fajr") ?? null;
+    } catch {
+      return null;
+    }
+  }, [dashboardPrayerRows, prayerNow, prayerPreferences]);
 
   useEffect(() => {
     if (reduced) {
@@ -356,42 +438,106 @@ export default function HomeScreen() {
             </View>
 
             <GlassSurface style={styles.prayerPanel}>
-              <View style={styles.prayerPanelTop}>
-                <GlassInset style={styles.prayerIconLarge}>
-                  <Ionicons name="time-outline" size={23} color={C.gold} />
-                </GlassInset>
-                <View style={styles.prayerPanelCopy}>
-                  <Text style={styles.prayerPanelTitle}>A schedule made for you</Text>
-                  <Text style={styles.prayerPanelDescription}>
-                    Prayer times depend on your location and calculation
-                    method. Connect these before we show a schedule.
+              {prayerPreferences && dashboardPrayerRows.length > 0 ? (
+                <>
+                  <View style={styles.dashboardLocationRow}>
+                    <View style={styles.dashboardLocationCopy}>
+                      <Ionicons name="location-outline" size={13} color={C.mint} />
+                      <Text style={styles.dashboardLocationText} numberOfLines={1}>
+                        {prayerPreferences.area}
+                      </Text>
+                    </View>
+                    <Link href="/prayer-times" asChild>
+                      <Pressable accessibilityRole="button" accessibilityLabel="Manage prayer time settings" style={styles.manageTimesButton}>
+                        <Ionicons name="options-outline" size={15} color={C.mint} />
+                        <Text style={styles.manageTimesText}>MANAGE</Text>
+                      </Pressable>
+                    </Link>
+                  </View>
+
+                  {dashboardNextPrayer ? (
+                    <View style={styles.dashboardNextCard}>
+                      <View>
+                        <Text style={styles.dashboardNextEyebrow}>UP NEXT</Text>
+                        <Text style={styles.dashboardNextName}>{dashboardNextPrayer.name}</Text>
+                        <Text style={styles.dashboardNextTime}>{formatPrayerTime(dashboardNextPrayer.time)}</Text>
+                      </View>
+                      <View style={styles.dashboardCountdownWrap}>
+                        <Ionicons name="hourglass-outline" size={16} color={C.gold} />
+                        <Text style={styles.dashboardCountdown}>
+                          {formatPrayerCountdown(dashboardNextPrayer.time.getTime() - prayerNow.getTime())}
+                        </Text>
+                        <Text style={styles.dashboardCountdownCaption}>remaining</Text>
+                      </View>
+                    </View>
+                  ) : null}
+
+                  <View style={styles.prayerPanelDivider} />
+                  <View style={styles.dashboardPrayerList}>
+                    {dashboardPrayerRows.map((row) => {
+                      const isNext = row.isPrayer && dashboardNextPrayer?.name === row.name &&
+                        dashboardNextPrayer.time.toDateString() === prayerNow.toDateString();
+                      return (
+                        <View key={row.name} style={[styles.dashboardPrayerRow, isNext && styles.dashboardPrayerRowActive]}>
+                          <View style={styles.dashboardPrayerNameWrap}>
+                            <View style={[styles.dashboardPrayerDot, !row.isPrayer && styles.dashboardSunriseDot]} />
+                            <Text style={[styles.dashboardPrayerName, isNext && styles.dashboardPrayerNameActive]}>{row.name}</Text>
+                          </View>
+                          <Text style={[styles.dashboardPrayerTime, isNext && styles.dashboardPrayerNameActive]}>
+                            {formatPrayerTime(row.time)}
+                          </Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                  <Text style={styles.dashboardMethodNote}>
+                    {prayerPreferences.method === "mwl" ? "Muslim World League" :
+                      prayerPreferences.method === "egyptian" ? "Egyptian" :
+                      prayerPreferences.method === "ummAlQura" ? "Umm al-Qura" :
+                      prayerPreferences.method === "karachi" ? "Karachi" :
+                      prayerPreferences.method === "northAmerica" ? "North America" : "Türkiye"}
+                    {" · "}{prayerPreferences.madhab === "hanafi" ? "Hanafi" : "Shafi'i"}
                   </Text>
-                </View>
-              </View>
-              <View style={styles.prayerPanelDivider} />
-              <View style={styles.prayerEmptyState}>
-                <GlassInset style={styles.prayerEmptyIcon}>
-                  <Ionicons name="navigate-outline" size={17} color={C.mint} />
-                </GlassInset>
-                <Text style={styles.prayerEmptyText}>
-                  Accurate prayer times are not configured yet.
-                </Text>
-              </View>
-              <Link href="/prayer-times" asChild>
-                <Pressable accessibilityRole="button" style={styles.setupNotice}>
-                  <Ionicons name="navigate-outline" size={14} color={C.mint} />
-                  <Text style={[styles.setupNoticeText, { color: C.mint, fontWeight: "700" }]}>
-                    Configure your prayer times
-                  </Text>
-                  <Ionicons name="arrow-forward" size={13} color={C.mint} />
-                </Pressable>
-              </Link>
-              <View style={styles.setupNotice}>
-                <Ionicons name="shield-checkmark-outline" size={14} color={C.muted} />
-                <Text style={styles.setupNoticeText}>
-                  Location is requested only while the app is in use.
-                </Text>
-              </View>
+                </>
+              ) : (
+                <>
+                  <View style={styles.prayerPanelTop}>
+                    <GlassInset style={styles.prayerIconLarge}>
+                      <Ionicons name="time-outline" size={23} color={C.gold} />
+                    </GlassInset>
+                    <View style={styles.prayerPanelCopy}>
+                      <Text style={styles.prayerPanelTitle}>A schedule made for you</Text>
+                      <Text style={styles.prayerPanelDescription}>
+                        Connect your location and choose the calculation settings used by your local mosque.
+                      </Text>
+                    </View>
+                  </View>
+                  <View style={styles.prayerPanelDivider} />
+                  <View style={styles.prayerEmptyState}>
+                    <GlassInset style={styles.prayerEmptyIcon}>
+                      <Ionicons name="navigate-outline" size={17} color={C.mint} />
+                    </GlassInset>
+                    <Text style={styles.prayerEmptyText}>
+                      Accurate prayer times are not configured yet.
+                    </Text>
+                  </View>
+                  <Link href="/prayer-times" asChild>
+                    <Pressable accessibilityRole="button" style={styles.setupNotice}>
+                      <Ionicons name="navigate-outline" size={14} color={C.mint} />
+                      <Text style={[styles.setupNoticeText, { color: C.mint, fontWeight: "700" }]}>
+                        Configure your prayer times
+                      </Text>
+                      <Ionicons name="arrow-forward" size={13} color={C.mint} />
+                    </Pressable>
+                  </Link>
+                  <View style={styles.setupNotice}>
+                    <Ionicons name="shield-checkmark-outline" size={14} color={C.muted} />
+                    <Text style={styles.setupNoticeText}>
+                      Location is requested only while the app is in use.
+                    </Text>
+                  </View>
+                </>
+              )}
             </GlassSurface>
           </MotionSection>
 
@@ -592,6 +738,28 @@ const styles = StyleSheet.create({
   locationChip: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 9999, paddingHorizontal: 9, paddingVertical: 7, backgroundColor: "rgba(255,255,255,0.06)" },
   locationChipText: { color: C.mint, fontSize: 7, fontWeight: "700", letterSpacing: 0.9 },
   prayerPanel: { padding: 18, marginBottom: 30 },
+  dashboardLocationRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
+  dashboardLocationCopy: { flex: 1, flexDirection: "row", alignItems: "center", gap: 7 },
+  dashboardLocationText: { color: C.muted, fontSize: 10, flex: 1 },
+  manageTimesButton: { flexDirection: "row", alignItems: "center", gap: 5, paddingVertical: 6, paddingHorizontal: 9, borderRadius: 9999, backgroundColor: "rgba(183,228,207,0.07)" },
+  manageTimesText: { color: C.mint, fontSize: 8, fontWeight: "800", letterSpacing: 0.8 },
+  dashboardNextCard: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 16, padding: 15, borderRadius: 19, backgroundColor: "rgba(33,101,73,0.34)", borderWidth: 1, borderColor: "rgba(183,228,207,0.16)" },
+  dashboardNextEyebrow: { color: C.mint, fontSize: 8, fontWeight: "800", letterSpacing: 1.4 },
+  dashboardNextName: { color: C.ivory, fontSize: 22, fontWeight: "700", marginTop: 5 },
+  dashboardNextTime: { color: C.gold, fontSize: 13, fontWeight: "600", marginTop: 2 },
+  dashboardCountdownWrap: { alignItems: "flex-end", gap: 3 },
+  dashboardCountdown: { color: C.ivory, fontSize: 18, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  dashboardCountdownCaption: { color: C.muted, fontSize: 9 },
+  dashboardPrayerList: { gap: 3 },
+  dashboardPrayerRow: { minHeight: 37, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 9, borderRadius: 10 },
+  dashboardPrayerRowActive: { backgroundColor: "rgba(183,228,207,0.075)" },
+  dashboardPrayerNameWrap: { flexDirection: "row", alignItems: "center", gap: 9 },
+  dashboardPrayerDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: C.mint },
+  dashboardSunriseDot: { backgroundColor: C.gold },
+  dashboardPrayerName: { color: "#D2E2D8", fontSize: 10, fontWeight: "600" },
+  dashboardPrayerNameActive: { color: C.mint },
+  dashboardPrayerTime: { color: C.ivory, fontSize: 11, fontWeight: "600", fontVariant: ["tabular-nums"] },
+  dashboardMethodNote: { color: "#829B8D", fontSize: 8, marginTop: 10, letterSpacing: 0.2 },
   prayerPanelTop: { flexDirection: "row", alignItems: "center", gap: 14 },
   prayerIconLarge: { width: 48, height: 48, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center" },
   prayerPanelCopy: { flex: 1 },
