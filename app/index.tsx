@@ -87,7 +87,7 @@ function GeometricArch() {
     x: (index % 10) * tileSize,
     y: Math.floor(index / 10) * tileSize,
   }));
-  const points = "57,30 40,34 49,49 34,40 30,57 26,40 11,49 20,34 3,30 20,26 11,11 26,20 30,3 34,20 49,11 40,26";
+  const points = "60,30 40,34 49,49 34,40 30,60 26,40 11,49 20,34 0,30 20,26 11,11 26,20 30,0 34,20 49,11 40,26";
   return (
     <Svg pointerEvents="none" style={StyleSheet.absoluteFill} viewBox="0 0 500 300" preserveAspectRatio="none">
       <Defs>
@@ -326,11 +326,8 @@ export default function HomeScreen() {
             <View style={styles.statCard}>
               <Text style={styles.statTitle}>TODAY'S PROGRESS</Text>
               <View style={styles.statContent}>
-                <ProgressRing value={completed} />
-                <View style={styles.statCopy}>
-                  <Text style={styles.statMain}>{loading ? "—" : `${completed}/5`}</Text>
-                  <Text style={styles.statCaption}>prayers logged</Text>
-                </View>
+                <ProgressRing value={loading ? 0 : completed} />
+                <Text style={styles.progressCaption}>prayers completed</Text>
               </View>
             </View>
             <View style={styles.statCard}>
@@ -469,20 +466,21 @@ const styles = StyleSheet.create({
   prayerMiniTime: { color: MUTED, fontSize: 8, fontVariant: ["tabular-nums"] },
   prayerMiniTimeActive: { color: "#34483C", fontWeight: "700" },
   statsRow: { flexDirection: "row", gap: 10 },
-  statCard: { flex: 1, minWidth: 0, height: 116, borderRadius: 15, backgroundColor: CARD, borderWidth: 1, borderColor: BORDER, padding: 10 },
+  statCard: { flex: 1, minWidth: 0, height: 124, borderRadius: 15, backgroundColor: CARD, borderWidth: 1, borderColor: BORDER, padding: 10 },
   statTitle: { color: MUTED, fontSize: 8, fontWeight: "800", letterSpacing: 1.05 },
-  statContent: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 2 },
-  ringWrap: { width: 76, height: 76, alignItems: "center", justifyContent: "center" },
+  statContent: { flex: 1, alignItems: "center", justifyContent: "center", gap: 0 },
+  ringWrap: { width: 70, height: 70, alignItems: "center", justifyContent: "center" },
   ringCenter: { position: "absolute", alignItems: "center", justifyContent: "center" },
   ringValue: { color: TEXT, fontSize: 17, fontWeight: "800", fontVariant: ["tabular-nums"] },
   ringTotal: { color: MUTED, fontSize: 11, fontWeight: "600" },
   statCopy: { flex: 1, alignItems: "center" },
   statMain: { color: TEXT, fontSize: 24, fontWeight: "800", fontVariant: ["tabular-nums"] },
   statCaption: { color: FAINT, fontSize: 9, lineHeight: 14, marginTop: 5 },
-  streakContent: { flex: 1, justifyContent: "center", alignItems: "center", marginTop: 5 },
+  progressCaption: { color: FAINT, fontSize: 9, lineHeight: 12, marginTop: -1 },
+  streakContent: { flex: 1, justifyContent: "center", alignItems: "center", marginTop: 2 },
   streakNumber: { color: TEXT, fontSize: 32, lineHeight: 36, fontWeight: "800", fontVariant: ["tabular-nums"], marginTop: 3 },
   streakDays: { color: GOLD, fontSize: 11, fontWeight: "700", marginTop: -1 },
-  quoteCard: { minHeight: 82, borderWidth: 1, borderColor: BORDER, borderRadius: 14, paddingHorizontal: 15, paddingVertical: 9, alignItems: "center", justifyContent: "center", gap: 5, backgroundColor: "transparent" },
+  quoteCard: { minHeight: 78, borderWidth: 1, borderColor: BORDER, borderRadius: 14, paddingHorizontal: 15, paddingVertical: 9, alignItems: "center", justifyContent: "center", gap: 5, backgroundColor: "transparent" },
   quoteText: { color: TEXT, fontSize: 12, lineHeight: 17, textAlign: "center", fontStyle: "italic", fontFamily: "Georgia" },
   quoteReference: { color: GOLD, fontSize: 8, fontWeight: "800", letterSpacing: 1.1, textAlign: "center" },
   tabBar: { minHeight: 65, borderTopWidth: 1, borderTopColor: BORDER, backgroundColor: "#0D241E", flexDirection: "row", alignItems: "center", justifyContent: "space-around", paddingHorizontal: 5, paddingTop: 7, paddingBottom: 4 },
