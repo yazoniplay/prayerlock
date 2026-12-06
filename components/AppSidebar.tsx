@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { usePathname, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
+  AccessibilityInfo,
   Animated,
   Pressable,
   ScrollView,
@@ -137,6 +138,7 @@ export function AppSidebar() {
   const isDesktop = width >= 900;
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
   const drawerX = useRef(new Animated.Value(-300)).current;
   const sidebarWidth = useRef(new Animated.Value(252)).current;
   const scrimOpacity = useRef(new Animated.Value(0)).current;
@@ -144,16 +146,33 @@ export function AppSidebar() {
 
   useEffect(() => {
     if (!open) return;
+    if (reduceMotion) {
+      drawerX.setValue(0);
+      scrimOpacity.setValue(1);
+      return;
+    }
     Animated.parallel([
       Animated.spring(drawerX, { toValue: 0, speed: 25, bounciness: 3, useNativeDriver: true }),
       Animated.spring(scrimOpacity, { toValue: 1, speed: 24, bounciness: 0, useNativeDriver: true }),
     ]).start();
-  }, [open, drawerX, scrimOpacity]);
+  }, [open, drawerX, scrimOpacity, reduceMotion]);
+
+  useEffect(() => {
+    let active = true;
+    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => { if (active) setReduceMotion(enabled); }).catch(() => undefined);
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduceMotion);
+    return () => { active = false; subscription.remove(); };
+  }, []);
 
   useEffect(() => {
     if (!isDesktop) return;
-    Animated.spring(sidebarWidth, { toValue: collapsed ? 76 : 252, speed: 18, bounciness: 2, useNativeDriver: false }).start();
-  }, [collapsed, isDesktop, sidebarWidth]);
+    const target = collapsed ? 76 : 252;
+    if (reduceMotion) {
+      sidebarWidth.setValue(target);
+      return;
+    }
+    Animated.spring(sidebarWidth, { toValue: target, speed: 18, bounciness: 2, useNativeDriver: false }).start();
+  }, [collapsed, isDesktop, reduceMotion, sidebarWidth]);
 
   if (isDesktop) {
     return (
