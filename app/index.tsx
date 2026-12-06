@@ -158,9 +158,9 @@ function GlassSurface({
       />
       <LinearGradient
         colors={[
-          "rgba(255,255,255,0.22)",
-          "rgba(255,255,255,0.14)",
-          "rgba(255,255,255,0.055)",
+          "rgba(183,228,207,0.075)",
+          "rgba(45,128,97,0.045)",
+          "rgba(6,23,19,0.025)",
         ]}
         locations={[0, 0.42, 1]}
         start={{ x: 0.08, y: 0 }}
@@ -170,9 +170,9 @@ function GlassSurface({
       <LinearGradient
         pointerEvents="none"
         colors={[
-          "rgba(255,255,255,0.26)",
-          "rgba(255,255,255,0.08)",
-          "rgba(255,255,255,0)",
+          "rgba(224,245,232,0.085)",
+          "rgba(183,228,207,0.025)",
+          "rgba(183,228,207,0)",
         ]}
         locations={[0, 0.34, 1]}
         start={{ x: 0, y: 0 }}
@@ -204,9 +204,9 @@ function GlassInset({
       />
       <LinearGradient
         colors={[
-          "rgba(255,255,255,0.20)",
-          "rgba(255,255,255,0.09)",
-          "rgba(255,255,255,0.035)",
+          "rgba(183,228,207,0.065)",
+          "rgba(45,128,97,0.035)",
+          "rgba(6,23,19,0.018)",
         ]}
         start={{ x: 0.1, y: 0 }}
         end={{ x: 0.9, y: 1 }}
@@ -306,9 +306,9 @@ export default function HomeScreen() {
                 <BlurView intensity={Platform.OS === "web" ? 28 : 78} tint="dark" style={[StyleSheet.absoluteFill, WEB_GLASS_FILTER]} />
                 <LinearGradient
                   colors={[
-                    "rgba(255,255,255,0.28)",
-                    "rgba(177,223,199,0.10)",
-                    "rgba(15,57,42,0.18)",
+                    "rgba(183,228,207,0.075)",
+                    "rgba(45,128,97,0.045)",
+                    "rgba(6,23,19,0.035)",
                   ]}
                   start={{ x: 0.05, y: 0 }}
                   end={{ x: 0.95, y: 1 }}
@@ -500,9 +500,9 @@ export default function HomeScreen() {
               />
               <LinearGradient
                 colors={[
-                  "rgba(255,255,255,0.28)",
-                  "rgba(227,197,138,0.16)",
-                  "rgba(255,255,255,0.055)",
+                  "rgba(183,228,207,0.075)",
+                  "rgba(227,197,138,0.045)",
+                  "rgba(6,23,19,0.035)",
                 ]}
                 start={{ x: 0.05, y: 0 }}
                 end={{ x: 0.95, y: 1 }}
@@ -543,9 +543,9 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: "row", alignItems: "center", gap: 9 },
   headerInfoButton: {
     width: 38, height: 38, borderRadius: 14, overflow: "hidden",
-    borderWidth: 1, borderColor: "rgba(255,255,255,0.62)",
+    borderWidth: 1, borderColor: "rgba(224,245,232,0.22)",
     alignItems: "center", justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.14)",
+    backgroundColor: "rgba(183,228,207,0.045)",
     shadowColor: "#B7E4CF", shadowOpacity: 0.18, shadowRadius: 13,
     shadowOffset: { width: 0, height: 3 }, elevation: 8,
   },
@@ -556,7 +556,7 @@ const styles = StyleSheet.create({
   },
   headerGlassRefraction: {
     position: "absolute", top: -12, left: -18, width: 35, height: 62,
-    borderRadius: 30, backgroundColor: "rgba(255,255,255,0.075)",
+    borderRadius: 30, backgroundColor: "rgba(183,228,207,0.025)",
     transform: [{ rotate: "28deg" }],
   },
   headerGlassLowerEdge: {
@@ -578,21 +578,21 @@ const styles = StyleSheet.create({
   surfacePanel: {
     overflow: "hidden", borderRadius: 22, borderWidth: 1,
     borderColor: "rgba(255,255,255,0.30)",
-    backgroundColor: "rgba(255,255,255,0.12)",
+    backgroundColor: "rgba(6,23,19,0.18)",
     shadowColor: "#000000", shadowOpacity: 0.34, shadowRadius: 24,
     shadowOffset: { width: 0, height: 18 }, elevation: 12,
   },
   surfaceSpotlight: {
     position: "absolute", top: -155, left: -125, width: 360, height: 260,
-    borderRadius: 180, backgroundColor: "rgba(255,255,255,0.075)",
+    borderRadius: 180, backgroundColor: "rgba(183,228,207,0.025)",
   },
   surfaceTopHighlight: {
     position: "absolute", top: 0, left: 16, right: 16, height: 1,
-    backgroundColor: "rgba(255,255,255,0.72)",
+    backgroundColor: "rgba(224,245,232,0.38)",
   },
   surfaceSideHighlight: {
     position: "absolute", top: 16, right: 0, bottom: 16, width: 1,
-    backgroundColor: "rgba(255,255,255,0.18)",
+    backgroundColor: "rgba(224,245,232,0.10)",
   },
   surfaceBottomHighlight: {
     position: "absolute", left: 18, right: 18, bottom: 0, height: 1,
@@ -600,14 +600,14 @@ const styles = StyleSheet.create({
   },
   glassInset: {
     overflow: "hidden", borderRadius: 14, borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.24)",
-    backgroundColor: "rgba(255,255,255,0.10)",
+    borderColor: "rgba(224,245,232,0.15)",
+    backgroundColor: "rgba(6,23,19,0.12)",
     shadowColor: "#000000", shadowOpacity: 0.16, shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 }, elevation: 4,
   },
   glassInsetTop: {
     position: "absolute", top: 0, left: 7, right: 7, height: 1,
-    backgroundColor: "rgba(255,255,255,0.56)",
+    backgroundColor: "rgba(224,245,232,0.32)",
   },
   glassInsetBottom: {
     position: "absolute", left: 8, right: 8, bottom: 0, height: 1,
@@ -636,21 +636,21 @@ const styles = StyleSheet.create({
   sectionHeadingRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 13 },
   sectionKicker: { color: C.gold, fontSize: 8, letterSpacing: 1.8, fontWeight: "700", marginBottom: 5 },
   sectionTitle: { color: C.ivory, fontSize: 19, fontWeight: "600", letterSpacing: -0.35 },
-  locationChip: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 20, paddingHorizontal: 9, paddingVertical: 7, backgroundColor: "rgba(255,255,255,0.10)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)" },
+  locationChip: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 20, paddingHorizontal: 9, paddingVertical: 7, backgroundColor: "rgba(6,23,19,0.10)", borderWidth: 1, borderColor: "rgba(224,245,232,0.15)" },
   locationChipText: { color: C.mint, fontSize: 7, fontWeight: "700", letterSpacing: 0.9 },
   prayerPanel: { padding: 18, marginBottom: 30 },
   prayerPanelTop: { flexDirection: "row", alignItems: "center", gap: 14 },
-  prayerIconLarge: { width: 48, height: 48, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.24)", backgroundColor: "rgba(255,255,255,0.12)", alignItems: "center", justifyContent: "center" },
+  prayerIconLarge: { width: 48, height: 48, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.24)", backgroundColor: "rgba(6,23,19,0.12)", alignItems: "center", justifyContent: "center" },
   prayerPanelCopy: { flex: 1 },
   prayerPanelTitle: { color: C.ivory, fontSize: 14, fontWeight: "600" },
   prayerPanelDescription: { color: C.muted, fontSize: 10, lineHeight: 16, marginTop: 5 },
   prayerPanelDivider: { height: 1, backgroundColor: C.line, marginVertical: 17 },
   prayerEmptyState: { flexDirection: "row", alignItems: "center", gap: 10 },
-  prayerEmptyIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.11)", alignItems: "center", justifyContent: "center" },
+  prayerEmptyIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: "rgba(6,23,19,0.10)", alignItems: "center", justifyContent: "center" },
   prayerEmptyText: { color: "#D2E2D8", fontSize: 11, flex: 1 },
   setupNotice: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 15 },
   setupNoticeText: { color: "#91A99A", fontSize: 9, flex: 1, lineHeight: 14 },
-  comingBadge: { borderRadius: 20, paddingHorizontal: 9, paddingVertical: 6, backgroundColor: "rgba(255,255,255,0.09)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)" },
+  comingBadge: { borderRadius: 20, paddingHorizontal: 9, paddingVertical: 6, backgroundColor: "rgba(6,23,19,0.10)", borderWidth: 1, borderColor: "rgba(224,245,232,0.15)" },
   comingBadgeText: { color: C.gold, fontSize: 7, fontWeight: "700", letterSpacing: 0.9 },
   lockPanel: { padding: 19, flexDirection: "row", alignItems: "center", gap: 17, marginBottom: 25 },
   lockArtwork: { width: 86, height: 96, borderRadius: 23, borderWidth: 1, borderColor: "rgba(255,255,255,0.26)", backgroundColor: "rgba(255,255,255,0.10)", alignItems: "center", justifyContent: "center", overflow: "hidden" },
@@ -663,7 +663,7 @@ const styles = StyleSheet.create({
   lockStatusDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: C.gold },
   lockStatusText: { color: C.gold, fontSize: 8, letterSpacing: 1.1, fontWeight: "700" },
   promisePanel: { padding: 17, flexDirection: "row", alignItems: "center", gap: 13 },
-  promiseIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: "rgba(183,228,207,0.09)", alignItems: "center", justifyContent: "center" },
+  promiseIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: "rgba(45,128,97,0.10)", alignItems: "center", justifyContent: "center" },
   promiseCopy: { flex: 1 },
   promiseTitle: { color: C.ivory, fontSize: 12, fontWeight: "600" },
   promiseText: { color: C.muted, fontSize: 10, lineHeight: 16, marginTop: 4 },
@@ -673,13 +673,13 @@ const styles = StyleSheet.create({
   footerCaption: { color: "#718C7D", fontSize: 8, letterSpacing: 1.8, marginTop: 10 },
   infoOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(1,10,7,0.72)", alignItems: "center", justifyContent: "center", padding: 24 },
   infoCard: { width: "100%", maxWidth: 390, padding: 22, borderRadius: 24 },
-  infoIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.12)", alignItems: "center", justifyContent: "center", marginBottom: 15 },
+  infoIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: "rgba(6,23,19,0.12)", alignItems: "center", justifyContent: "center", marginBottom: 15 },
   infoTitle: { color: C.ivory, fontSize: 19, fontWeight: "600" },
   infoBody: { color: C.muted, fontSize: 12, lineHeight: 19, marginTop: 9 },
   infoButton: {
     overflow: "hidden", borderRadius: 14, borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.34)",
-    backgroundColor: "rgba(255,255,255,0.13)",
+    borderColor: "rgba(224,245,232,0.20)",
+    backgroundColor: "rgba(45,128,97,0.10)",
     alignItems: "center", justifyContent: "center", paddingVertical: 13,
     marginTop: 20, shadowColor: "#000", shadowOpacity: 0.20,
     shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 5,
