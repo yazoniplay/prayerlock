@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { usePathname, useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  Animated,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -116,6 +117,16 @@ export function AppSidebar() {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 900;
   const [open, setOpen] = useState(false);
+  const drawerX = useRef(new Animated.Value(-300)).current;
+  const scrimOpacity = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!open) return;
+    Animated.parallel([
+      Animated.spring(drawerX, { toValue: 0, speed: 22, bounciness: 5, useNativeDriver: true }),
+      Animated.timing(scrimOpacity, { toValue: 1, duration: 220, useNativeDriver: true }),
+    ]).start();
+  }, [open, drawerX, scrimOpacity]);
 
   if (isDesktop) {
     return (
@@ -145,8 +156,8 @@ export function AppSidebar() {
       </View>
       {open ? (
         <View style={styles.mobileOverlay}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close navigation" style={styles.scrim} onPress={() => setOpen(false)} />
-          <View style={styles.mobileDrawer}>
+          <Animated.View style={[styles.scrim, { opacity: scrimOpacity }]}><Pressable accessibilityRole="button" accessibilityLabel="Close navigation" style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} /></Animated.View>
+          <Animated.View style={[styles.mobileDrawer, { transform: [{ translateX: drawerX }] }]}>
             <View style={styles.drawerTop}>
               <Text style={styles.drawerEyebrow}>NAVIGATION</Text>
               <Pressable accessibilityRole="button" accessibilityLabel="Close navigation" onPress={() => setOpen(false)} style={styles.closeButton}>
@@ -154,7 +165,7 @@ export function AppSidebar() {
               </Pressable>
             </View>
             <SidebarContents onNavigate={() => setOpen(false)} />
-          </View>
+          </Animated.View>
         </View>
       ) : null}
     </>
