@@ -82,6 +82,9 @@ export default function PrayerTimesScreen() {
   const [madhab, setMadhab] = useState<MadhabKey>("shafi");
   const [highLatitude, setHighLatitude] = useState<HighLatitudeKey>("middleOfTheNight");
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [now, setNow] = useState(new Date());
 
   useEffect(() => {
     let active = true;
@@ -118,10 +121,6 @@ export default function PrayerTimesScreen() {
       setError("Your settings changed, but could not be saved on this device.");
     });
   }, [preferencesLoaded, coordinates, area, method, madhab, highLatitude]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [now, setNow] = useState(new Date());
-
   useEffect(() => {
     const interval = setInterval(() => setNow(new Date()), 30000);
     return () => clearInterval(interval);
