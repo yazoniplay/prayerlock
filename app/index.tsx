@@ -173,9 +173,21 @@ function GeometricMotif() {
 }
 
 function IslamicPatternBackground() {
-  const centers = [
-    [80, 72], [280, 72], [180, 242], [80, 412], [280, 412],
-    [180, 582], [80, 752], [280, 752],
+  const rosettes = [
+    [0, 0], [180, 0], [360, 0],
+    [90, 155], [270, 155],
+    [0, 310], [180, 310], [360, 310],
+    [90, 465], [270, 465],
+    [0, 620], [180, 620], [360, 620],
+    [90, 775], [270, 775],
+  ] as const;
+
+  const stars = [
+    [90, 77], [270, 77],
+    [0, 232], [180, 232], [360, 232],
+    [90, 387], [270, 387],
+    [0, 542], [180, 542], [360, 542],
+    [90, 697], [270, 697],
   ] as const;
 
   return (
@@ -187,27 +199,53 @@ function IslamicPatternBackground() {
       preserveAspectRatio="xMidYMid slice"
       style={StyleSheet.absoluteFill}
     >
-      <G fill="none" stroke="#D8BD83" strokeWidth="1" opacity={0.30}>
-        <Path d="M-20 157 L80 72 L180 157 L280 72 L380 157 M-20 327 L80 412 L180 327 L280 412 L380 327 M-20 497 L80 412 L180 497 L280 412 L380 497 M-20 667 L80 752 L180 667 L280 752 L380 667" />
-        <Path d="M80 -13 L180 72 L280 -13 M80 157 L180 242 L280 157 M80 327 L180 242 L280 327 M80 497 L180 582 L280 497 M80 667 L180 752 L280 667 M80 837 L180 752 L280 837" />
-        {centers.map(([x, y], index) => (
-          <G key={`${x}-${y}`} opacity={index % 2 === 0 ? 1 : 0.78}>
-            <Circle cx={x} cy={y} r="61" opacity={0.55} />
-            <Circle cx={x} cy={y} r="49" opacity={0.36} />
-            <Polygon points={starPoints(x, y, 56, 42, 8)} />
-            <Polygon points={starPoints(x, y, 39, 31, 8)} stroke="#B7E4CF" />
-            <Polygon points={starPoints(x, y, 23, 18, 12)} />
-            <Circle cx={x} cy={y} r="8" stroke="#B7E4CF" />
+      <G fill="none" stroke="#D8BD83" strokeWidth="0.9" opacity={0.24}>
+        <Path d="M-90 77 L0 0 L90 77 L180 0 L270 77 L360 0 L450 77" />
+        <Path d="M-90 232 L0 310 L90 232 L180 310 L270 232 L360 310 L450 232" />
+        <Path d="M-90 387 L0 310 L90 387 L180 310 L270 387 L360 310 L450 387" />
+        <Path d="M-90 542 L0 620 L90 542 L180 620 L270 542 L360 620 L450 542" />
+        <Path d="M-90 697 L0 620 L90 697 L180 620 L270 697 L360 620 L450 697" />
+        <Path d="M0 -78 L90 0 L180 -78 L270 0 L360 -78 M0 78 L90 155 L180 78 L270 155 L360 78" />
+        <Path d="M0 388 L90 465 L180 388 L270 465 L360 388 M0 698 L90 775 L180 698 L270 775 L360 698" />
+      </G>
+
+      <G fill="none" stroke="#D8BD83" strokeWidth="1" opacity={0.34}>
+        {rosettes.map(([x, y], index) => (
+          <G key={`rosette-${x}-${y}`} opacity={index % 2 === 0 ? 1 : 0.7}>
+            <Circle cx={x} cy={y} r="43" opacity={0.42} />
+            <Polygon points={starPoints(x, y, 42, 31, 8)} />
+            <Polygon points={starPoints(x, y, 31, 25, 8)} stroke="#B7E4CF" />
+            <Polygon points={starPoints(x, y, 20, 15, 16)} />
+            <Circle cx={x} cy={y} r="5" stroke="#B7E4CF" />
           </G>
         ))}
       </G>
-      <G fill="none" stroke="#6EAA88" strokeWidth="1.1" opacity={0.24}>
-        <Path d="M0 0 C42 20 48 48 80 72 C112 96 128 126 100 157 C72 188 42 204 0 224" />
-        <Path d="M360 0 C318 20 312 48 280 72 C248 96 232 126 260 157 C288 188 318 204 360 224" />
-        <Path d="M0 340 C42 360 48 388 80 412 C112 436 128 466 100 497 C72 528 42 544 0 564" />
-        <Path d="M360 340 C318 360 312 388 280 412 C248 436 232 466 260 497 C288 528 318 544 360 564" />
-        <Path d="M0 680 C42 700 48 728 80 752 C112 776 128 806 100 837" />
-        <Path d="M360 680 C318 700 312 728 280 752 C248 776 232 806 260 837" />
+
+      <G fill="none" stroke="#B7E4CF" strokeWidth="0.85" opacity={0.26}>
+        {stars.map(([x, y], index) => (
+          <G key={`star-${x}-${y}`} opacity={index % 3 === 0 ? 1 : 0.72}>
+            <Polygon points={starPoints(x, y, 54, 42, 8)} />
+            <Polygon points={starPoints(x, y, 37, 29, 8)} stroke="#D8BD83" />
+            <Polygon points={starPoints(x, y, 22, 17, 12)} />
+            <Path d={`M${x - 54} ${y} L${x + 54} ${y} M${x} ${y - 54} L${x} ${y + 54}`} opacity={0.5} />
+          </G>
+        ))}
+      </G>
+
+      <G fill="none" stroke="#6EAA88" strokeWidth="1.05" opacity={0.26}>
+        <Path d="M0 0 C34 18 42 45 90 77 C126 101 143 130 120 155 C97 180 65 193 45 232 C26 270 34 292 0 310" />
+        <Path d="M360 0 C326 18 318 45 270 77 C234 101 217 130 240 155 C263 180 295 193 315 232 C334 270 326 292 360 310" />
+        <Path d="M0 310 C34 328 42 355 90 387 C126 411 143 440 120 465 C97 490 65 503 45 542 C26 580 34 602 0 620" />
+        <Path d="M360 310 C326 328 318 355 270 387 C234 411 217 440 240 465 C263 490 295 503 315 542 C334 580 326 602 360 620" />
+        <Path d="M0 620 C34 638 42 665 90 697 C126 721 143 750 120 775 C97 800 65 813 45 852" />
+        <Path d="M360 620 C326 638 318 665 270 697 C234 721 217 750 240 775 C263 800 295 813 315 852" />
+      </G>
+
+      <G fill="none" stroke="#E3C58A" strokeWidth="0.7" opacity={0.18}>
+        <Path d="M45 0 C90 28 90 52 45 77 C0 102 0 130 45 155 C90 180 90 207 45 232 C0 257 0 285 45 310" />
+        <Path d="M315 0 C270 28 270 52 315 77 C360 102 360 130 315 155 C270 180 270 207 315 232 C360 257 360 285 315 310" />
+        <Path d="M45 310 C90 338 90 362 45 387 C0 412 0 440 45 465 C90 490 90 517 45 542 C0 567 0 595 45 620" />
+        <Path d="M315 310 C270 338 270 362 315 387 C360 412 360 440 315 465 C270 490 270 517 315 542 C360 567 360 595 315 620" />
       </G>
     </Svg>
   );
@@ -293,6 +331,8 @@ export default function HomeScreen() {
                   style={StyleSheet.absoluteFill}
                 />
                 <View pointerEvents="none" style={styles.headerGlassHighlight} />
+                <View pointerEvents="none" style={styles.headerGlassRefraction} />
+                <View pointerEvents="none" style={styles.headerGlassLowerEdge} />
                 <Ionicons name="information-outline" size={17} color={C.ivory} />
               </TactilePressable>
             </View>
@@ -512,8 +552,17 @@ const styles = StyleSheet.create({
   },
   headerGlassHighlight: {
     position: "absolute", top: 1, left: 5, right: 5, height: 10,
-    borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.62)",
-    borderRadius: 12, opacity: 0.9,
+    borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.68)",
+    borderRadius: 12, opacity: 0.95,
+  },
+  headerGlassRefraction: {
+    position: "absolute", top: -12, left: -18, width: 35, height: 62,
+    borderRadius: 30, backgroundColor: "rgba(255,255,255,0.075)",
+    transform: [{ rotate: "28deg" }],
+  },
+  headerGlassLowerEdge: {
+    position: "absolute", left: 5, right: 5, bottom: 1, height: 1,
+    backgroundColor: "rgba(5,20,15,0.52)",
   },
   headerBadge: {
     flexDirection: "row", alignItems: "center", gap: 7,
