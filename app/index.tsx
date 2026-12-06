@@ -308,7 +308,9 @@ export default function HomeScreen() {
       <Animated.View pointerEvents="none" style={[styles.ambientGlowBottom, ambientBottom]} />
       <Animated.View pointerEvents="none" style={[styles.ambientGlowGold, ambientBottom]} />
       <View pointerEvents="none" style={styles.ambientGlowCenter} />
+      <View pointerEvents="none" style={styles.ambientGlowWarmCenter} />
       <View pointerEvents="none" style={styles.ambientGlowTeal} />
+      <View pointerEvents="none" style={styles.ambientNoise} />
 
       <View style={styles.page}>
         <MotionSection delay={40} reduced={reduced}>
@@ -612,8 +614,8 @@ const styles = StyleSheet.create({
   subtitle: { color: C.muted, fontSize: 13, marginTop: 8, lineHeight: 20 },
   surfaceFrame: {
     borderRadius: 27,
-    shadowColor: "#000000", shadowOpacity: 0.42, shadowRadius: 34,
-    shadowOffset: { width: 0, height: 22 }, elevation: 14,
+    shadowColor: "#000000", shadowOpacity: 0.32, shadowRadius: 28,
+    shadowOffset: { width: 0, height: 16 }, elevation: 10,
   },
   surfaceBorderClip: {
     borderRadius: 27, overflow: "hidden", padding: 1,
@@ -621,9 +623,6 @@ const styles = StyleSheet.create({
   surfacePanel: {
     overflow: "hidden", borderRadius: 26,
     backgroundColor: "rgba(4,20,15,0.10)",
-    borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.17)",
-    shadowColor: "#E8FFF2", shadowOpacity: 0.10, shadowRadius: 12,
-    shadowOffset: { width: 0, height: 1 },
   },
   surfaceTopHighlight: {
     position: "absolute", top: 1, left: 18, right: 18, height: 1,
@@ -649,12 +648,21 @@ const styles = StyleSheet.create({
   },
   glassInsetTop: {
     position: "absolute", top: 1, left: 8, right: 8, height: 1,
-    backgroundColor: "rgba(255,255,255,0.31)",
-    shadowColor: "#FFFFFF", shadowOpacity: 0.34, shadowRadius: 4,
+    backgroundColor: "rgba(255,255,255,0.38)",
+    shadowColor: "#FFFFFF", shadowOpacity: 0.40, shadowRadius: 4,
   },
   glassInsetBottom: {
     position: "absolute", left: 9, right: 9, bottom: 0, height: 1,
     backgroundColor: "rgba(117,229,177,0.16)",
+  },
+  ambientNoise: {
+    ...StyleSheet.absoluteFillObject,
+    opacity: 0.02,
+    ...(Platform.OS === "web" ? {
+      backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E\")",
+      backgroundSize: "180px 180px",
+      mixBlendMode: "soft-light",
+    } as any : {}),
   },
   glassNoise: {
     ...StyleSheet.absoluteFillObject,
@@ -676,7 +684,7 @@ const styles = StyleSheet.create({
   heroTitle: { color: C.ivory, fontSize: 27, lineHeight: 34, fontWeight: "600", letterSpacing: -0.75, maxWidth: 330 },
   heroDescription: { color: "#C0D4C8", fontSize: 12, lineHeight: 20, marginTop: 10, maxWidth: 390 },
   heroFoot: {
-    marginTop: 25, paddingTop: 15, borderTopWidth: 1, borderTopColor: "rgba(222,244,230,0.13)",
+    marginTop: 25, paddingTop: 15, borderTopWidth: 1, borderTopColor: "rgba(222,244,230,0.19)",
     flexDirection: "row", alignItems: "center", gap: 10,
   },
   heroFootIcon: { width: 30, height: 30, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(5,34,25,0.16)" },
@@ -741,5 +749,6 @@ const styles = StyleSheet.create({
   ambientGlowBottom: { position: "absolute", bottom: -100, left: -150, width: 390, height: 390, borderRadius: 195, backgroundColor: "rgba(18,155,181,0.28)", shadowColor: "#38DDF0", shadowOpacity: 0.48, shadowRadius: 115 },
   ambientGlowGold: { position: "absolute", top: "30%", right: -155, width: 300, height: 300, borderRadius: 150, backgroundColor: "rgba(199,151,73,0.18)", shadowColor: "#E3B76B", shadowOpacity: 0.40, shadowRadius: 95 },
   ambientGlowCenter: { position: "absolute", top: "42%", left: "18%", width: 260, height: 260, borderRadius: 130, backgroundColor: "rgba(19,111,85,0.23)", shadowColor: "#45CFA0", shadowOpacity: 0.36, shadowRadius: 100 },
+  ambientGlowWarmCenter: { position: "absolute", top: "46%", left: "43%", width: 220, height: 220, borderRadius: 110, backgroundColor: "rgba(190,145,78,0.085)", shadowColor: "#DDB875", shadowOpacity: 0.24, shadowRadius: 92 },
   ambientGlowTeal: { position: "absolute", top: "67%", right: "12%", width: 190, height: 190, borderRadius: 95, backgroundColor: "rgba(28,173,159,0.14)", shadowColor: "#42E5D2", shadowOpacity: 0.30, shadowRadius: 80 },
 });
