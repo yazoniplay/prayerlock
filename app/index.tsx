@@ -19,6 +19,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useFocusEffect } from "expo-router";
 import { getPrayerSchedule, type PrayerScheduleEntry } from "../lib/prayer-times";
 import { loadPrayerPreferences, type PrayerPreferences } from "../lib/prayer-preferences";
+import { getPrayerLog, type PrayerLog } from "../lib/prayer-tracking";
 
 const C = {
   night: "#061713",
@@ -231,18 +232,23 @@ export default function HomeScreen() {
   const reduced = useMotionPreference();
   const [showInfo, setShowInfo] = useState(false);
   const [prayerPreferences, setPrayerPreferences] = useState<PrayerPreferences | null>(null);
+  const [todayPrayerLog, setTodayPrayerLog] = useState<PrayerLog>({ date: "", completed: [] });
   const [prayerNow, setPrayerNow] = useState(new Date());
   const ambient = useRef(new Animated.Value(0)).current;
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      loadPrayerPreferences()
-        .then((saved) => {
-          if (active) setPrayerPreferences(saved);
+      Promise.all([loadPrayerPreferences(), getPrayerLog()])
+        .then(([saved, log]) => {
+          if (!active) return;
+          setPrayerPreferences(saved);
+          setTodayPrayerLog(log);
         })
         .catch(() => {
-          if (active) setPrayerPreferences(null);
+          if (!active) return;
+          setPrayerPreferences(null);
+          setTodayPrayerLog({ date: "", completed: [] });
         });
       return () => {
         active = false;
@@ -391,6 +397,41 @@ export default function HomeScreen() {
                 A little more presence. A little less distraction.
               </Text>
             </View>
+          </MotionSection>
+
+          <MotionSection delay={210} reduced={reduced}>
+            <Link href="/track-improve" asChild>
+              <Pressable accessibilityRole="button" accessibilityLabel="Open today's prayer progress" style={styles.dailyProgressPressable}>
+                <GlassSurface style={styles.dailyProgressPanel}>
+                  <View style={styles.dailyProgressTop}>
+                    <View>
+                      <Text style={styles.dailyProgressKicker}>YOUR DAILY PRACTICE</Text>
+                      <Text style={styles.dailyProgressTitle}>Today's progress</Text>
+                    </View>
+                    <View style={styles.dailyProgressCount}>
+                      <Text style={styles.dailyProgressNumber}>{todayPrayerLog.completed.length}</Text>
+                      <Text style={styles.dailyProgressTotal}>/ 5</Text>
+                    </View>
+                  </View>
+                  <View style={styles.dailyProgressTrack}>
+                    <View style={[styles.dailyProgressFill, { width: `${todayPrayerLog.completed.length * 20}%` }]} />
+                  </View>
+                  <View style={styles.dailyProgressBottom}>
+                    <Text style={styles.dailyProgressHint}>
+                      {todayPrayerLog.completed.length === 0
+                        ? "Your prayer record starts with your first check-in."
+                        : todayPrayerLog.completed.length === 5
+                          ? "All five prayers logged for today."
+                          : `${5 - todayPrayerLog.completed.length} prayers left to log today.`}
+                    </Text>
+                    <View style={styles.dailyProgressAction}>
+                      <Text style={styles.dailyProgressActionText}>TRACK</Text>
+                      <Ionicons name="arrow-forward" size={12} color={C.mint} />
+                    </View>
+                  </View>
+                </GlassSurface>
+              </Pressable>
+            </Link>
           </MotionSection>
 
           <MotionSection delay={300} reduced={reduced}>
@@ -712,6 +753,20 @@ const styles = StyleSheet.create({
   sectionTitle: { color: C.ivory, fontSize: 19, fontWeight: "600", letterSpacing: -0.35 },
   locationChip: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 9999, paddingHorizontal: 9, paddingVertical: 7, backgroundColor: "rgba(255,255,255,0.06)" },
   locationChipText: { color: C.mint, fontSize: 7, fontWeight: "700", letterSpacing: 0.9 },
+  dailyProgressPressable: { marginBottom: 25 },
+  dailyProgressPanel: { padding: 17, borderRadius: 23 },
+  dailyProgressTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  dailyProgressKicker: { color: C.gold, fontSize: 8, letterSpacing: 1.55, fontWeight: "800" },
+  dailyProgressTitle: { color: C.ivory, fontSize: 16, fontWeight: "650", marginTop: 5 },
+  dailyProgressCount: { flexDirection: "row", alignItems: "baseline" },
+  dailyProgressNumber: { color: C.ivory, fontSize: 25, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  dailyProgressTotal: { color: C.muted, fontSize: 11, marginLeft: 2 },
+  dailyProgressTrack: { height: 6, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.09)", overflow: "hidden", marginTop: 15 },
+  dailyProgressFill: { height: "100%", borderRadius: 4, backgroundColor: C.mint },
+  dailyProgressBottom: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 11 },
+  dailyProgressHint: { color: C.muted, fontSize: 9, lineHeight: 14, flex: 1 },
+  dailyProgressAction: { flexDirection: "row", alignItems: "center", gap: 5 },
+  dailyProgressActionText: { color: C.mint, fontSize: 8, fontWeight: "800", letterSpacing: 1 },
   prayerPanel: { padding: 18, marginBottom: 30 },
   dashboardLocationRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
   dashboardLocationCopy: { flex: 1, flexDirection: "row", alignItems: "center", gap: 7 },
