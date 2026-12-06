@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useEffect, useRef, useState } from "react";
+import { Link } from "expo-router";
 
 const C = {
   night: "#061713",
@@ -344,10 +345,14 @@ export default function HomeScreen() {
                 <Text style={styles.sectionKicker}>STAY CONNECTED</Text>
                 <Text style={styles.sectionTitle}>Your prayer times</Text>
               </View>
-              <GlassInset style={styles.locationChip}>
-                <Ionicons name="location-outline" size={14} color={C.mint} />
-                <Text style={styles.locationChipText}>LOCATION NEEDED</Text>
-              </GlassInset>
+              <Link href="/prayer-times" asChild>
+                <Pressable accessibilityRole="button" accessibilityLabel="Set up prayer times">
+                  <GlassInset style={styles.locationChip}>
+                    <Ionicons name="location-outline" size={14} color={C.mint} />
+                    <Text style={styles.locationChipText}>SET UP TIMES</Text>
+                  </GlassInset>
+                </Pressable>
+              </Link>
             </View>
 
             <GlassSurface style={styles.prayerPanel}>
@@ -372,10 +377,19 @@ export default function HomeScreen() {
                   Accurate prayer times are not configured yet.
                 </Text>
               </View>
+              <Link href="/prayer-times" asChild>
+                <Pressable accessibilityRole="button" style={styles.setupNotice}>
+                  <Ionicons name="navigate-outline" size={14} color={C.mint} />
+                  <Text style={[styles.setupNoticeText, { color: C.mint, fontWeight: "700" }]}>
+                    Configure your prayer times
+                  </Text>
+                  <Ionicons name="arrow-forward" size={13} color={C.mint} />
+                </Pressable>
+              </Link>
               <View style={styles.setupNotice}>
                 <Ionicons name="shield-checkmark-outline" size={14} color={C.muted} />
                 <Text style={styles.setupNoticeText}>
-                  Your location will only be used to calculate prayer times.
+                  Location is requested only while the app is in use.
                 </Text>
               </View>
             </GlassSurface>
