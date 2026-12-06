@@ -14,7 +14,6 @@ import {
   type PressableProps,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Svg, { Circle, G, Path, Polygon } from "react-native-svg";
 import { useEffect, useRef, useState } from "react";
 
 const C = {
@@ -134,123 +133,6 @@ function TactilePressable({
   );
 }
 
-function starPoints(
-  cx: number,
-  cy: number,
-  outer: number,
-  inner: number,
-  points = 8,
-) {
-  return Array.from({ length: points * 2 }, (_, index) => {
-    const radius = index % 2 === 0 ? outer : inner;
-    const angle = -Math.PI / 2 + (index * Math.PI) / points;
-    return `${(cx + Math.cos(angle) * radius).toFixed(2)},${(
-      cy + Math.sin(angle) * radius
-    ).toFixed(2)}`;
-  }).join(" ");
-}
-
-function GeometricMotif() {
-  return (
-    <View pointerEvents="none" style={styles.motif}>
-      <Svg width="190" height="190" viewBox="0 0 190 190">
-        <G fill="none" stroke="#E3C58A" strokeWidth="1.15" opacity={0.72}>
-          <Circle cx="95" cy="95" r="82" opacity={0.42} />
-          <Circle cx="95" cy="95" r="68" opacity={0.55} />
-          <Polygon points={starPoints(95, 95, 77, 58)} />
-          <Polygon points={starPoints(95, 95, 54, 42)} stroke="#B7E4CF" />
-          <Polygon points={starPoints(95, 95, 33, 25, 12)} />
-          <Polygon points={starPoints(95, 95, 17, 13, 8)} stroke="#B7E4CF" />
-          <Path d="M95 13 L95 177 M13 95 L177 95 M37 37 L153 153 M153 37 L37 153" opacity={0.42} />
-          <Circle cx="95" cy="95" r="7" fill="#E3C58A" fillOpacity={0.18} />
-        </G>
-        <G fill="none" stroke="#B7E4CF" strokeWidth="0.8" opacity={0.55}>
-          <Path d="M95 20 C118 37 135 54 152 77 C135 72 119 78 112 95 C129 112 135 128 152 113 C135 136 118 153 95 170 C72 153 55 136 38 113 C55 128 61 112 78 95 C71 78 55 72 38 77 C55 54 72 37 95 20Z" />
-        </G>
-      </Svg>
-    </View>
-  );
-}
-
-function IslamicPatternBackground() {
-  const rosettes = [
-    [0, 0], [180, 0], [360, 0],
-    [90, 155], [270, 155],
-    [0, 310], [180, 310], [360, 310],
-    [90, 465], [270, 465],
-    [0, 620], [180, 620], [360, 620],
-    [90, 775], [270, 775],
-  ] as const;
-
-  const stars = [
-    [90, 77], [270, 77],
-    [0, 232], [180, 232], [360, 232],
-    [90, 387], [270, 387],
-    [0, 542], [180, 542], [360, 542],
-    [90, 697], [270, 697],
-  ] as const;
-
-  return (
-    <Svg
-      pointerEvents="none"
-      width="100%"
-      height="100%"
-      viewBox="0 0 360 824"
-      preserveAspectRatio="xMidYMid slice"
-      style={StyleSheet.absoluteFill}
-    >
-      <G fill="none" stroke="#D8BD83" strokeWidth="0.9" opacity={0.24}>
-        <Path d="M-90 77 L0 0 L90 77 L180 0 L270 77 L360 0 L450 77" />
-        <Path d="M-90 232 L0 310 L90 232 L180 310 L270 232 L360 310 L450 232" />
-        <Path d="M-90 387 L0 310 L90 387 L180 310 L270 387 L360 310 L450 387" />
-        <Path d="M-90 542 L0 620 L90 542 L180 620 L270 542 L360 620 L450 542" />
-        <Path d="M-90 697 L0 620 L90 697 L180 620 L270 697 L360 620 L450 697" />
-        <Path d="M0 -78 L90 0 L180 -78 L270 0 L360 -78 M0 78 L90 155 L180 78 L270 155 L360 78" />
-        <Path d="M0 388 L90 465 L180 388 L270 465 L360 388 M0 698 L90 775 L180 698 L270 775 L360 698" />
-      </G>
-
-      <G fill="none" stroke="#D8BD83" strokeWidth="1" opacity={0.34}>
-        {rosettes.map(([x, y], index) => (
-          <G key={`rosette-${x}-${y}`} opacity={index % 2 === 0 ? 1 : 0.7}>
-            <Circle cx={x} cy={y} r="43" opacity={0.42} />
-            <Polygon points={starPoints(x, y, 42, 31, 8)} />
-            <Polygon points={starPoints(x, y, 31, 25, 8)} stroke="#B7E4CF" />
-            <Polygon points={starPoints(x, y, 20, 15, 16)} />
-            <Circle cx={x} cy={y} r="5" stroke="#B7E4CF" />
-          </G>
-        ))}
-      </G>
-
-      <G fill="none" stroke="#B7E4CF" strokeWidth="0.85" opacity={0.26}>
-        {stars.map(([x, y], index) => (
-          <G key={`star-${x}-${y}`} opacity={index % 3 === 0 ? 1 : 0.72}>
-            <Polygon points={starPoints(x, y, 54, 42, 8)} />
-            <Polygon points={starPoints(x, y, 37, 29, 8)} stroke="#D8BD83" />
-            <Polygon points={starPoints(x, y, 22, 17, 12)} />
-            <Path d={`M${x - 54} ${y} L${x + 54} ${y} M${x} ${y - 54} L${x} ${y + 54}`} opacity={0.5} />
-          </G>
-        ))}
-      </G>
-
-      <G fill="none" stroke="#6EAA88" strokeWidth="1.05" opacity={0.26}>
-        <Path d="M0 0 C34 18 42 45 90 77 C126 101 143 130 120 155 C97 180 65 193 45 232 C26 270 34 292 0 310" />
-        <Path d="M360 0 C326 18 318 45 270 77 C234 101 217 130 240 155 C263 180 295 193 315 232 C334 270 326 292 360 310" />
-        <Path d="M0 310 C34 328 42 355 90 387 C126 411 143 440 120 465 C97 490 65 503 45 542 C26 580 34 602 0 620" />
-        <Path d="M360 310 C326 328 318 355 270 387 C234 411 217 440 240 465 C263 490 295 503 315 542 C334 580 326 602 360 620" />
-        <Path d="M0 620 C34 638 42 665 90 697 C126 721 143 750 120 775 C97 800 65 813 45 852" />
-        <Path d="M360 620 C326 638 318 665 270 697 C234 721 217 750 240 775 C263 800 295 813 315 852" />
-      </G>
-
-      <G fill="none" stroke="#E3C58A" strokeWidth="0.7" opacity={0.18}>
-        <Path d="M45 0 C90 28 90 52 45 77 C0 102 0 130 45 155 C90 180 90 207 45 232 C0 257 0 285 45 310" />
-        <Path d="M315 0 C270 28 270 52 315 77 C360 102 360 130 315 155 C270 180 270 207 315 232 C360 257 360 285 315 310" />
-        <Path d="M45 310 C90 338 90 362 45 387 C0 412 0 440 45 465 C90 490 90 517 45 542 C0 567 0 595 45 620" />
-        <Path d="M315 310 C270 338 270 362 315 387 C360 412 360 440 315 465 C270 490 270 517 315 542 C360 567 360 595 315 620" />
-      </G>
-    </Svg>
-  );
-}
-
 function ContentSurface({
   children,
   style,
@@ -260,15 +142,18 @@ function ContentSurface({
 }) {
   return (
     <View style={[styles.surfacePanel, style]}>
+      <BlurView intensity={34} tint="dark" style={StyleSheet.absoluteFill} />
       <LinearGradient
         colors={[
-          "rgba(27, 75, 54, 0.92)",
-          "rgba(13, 47, 35, 0.96)",
-          "rgba(7, 31, 24, 0.98)",
+          "rgba(213, 244, 224, 0.13)",
+          "rgba(103, 163, 128, 0.075)",
+          "rgba(5, 25, 18, 0.42)",
         ]}
-        locations={[0, 0.52, 1]}
+        locations={[0, 0.42, 1]}
         style={StyleSheet.absoluteFill}
       />
+      <View pointerEvents="none" style={styles.surfaceTopHighlight} />
+      <View pointerEvents="none" style={styles.surfaceSideHighlight} />
       {children}
     </View>
   );
@@ -288,7 +173,6 @@ export default function HomeScreen() {
       />
       <View pointerEvents="none" style={styles.ambientGlowTop} />
       <View pointerEvents="none" style={styles.ambientGlowBottom} />
-      <IslamicPatternBackground />
 
       <View style={styles.page}>
         <MotionSection delay={40} reduced={reduced}>
@@ -357,7 +241,6 @@ export default function HomeScreen() {
           <MotionSection delay={210} reduced={reduced}>
             <ContentSurface style={styles.hero}>
               <View style={styles.heroLight} />
-              <GeometricMotif />
               <View style={styles.heroTopline}>
                 <View style={styles.heroEyebrow}>
                   <View style={styles.heroEyebrowDot} />
@@ -578,22 +461,25 @@ const styles = StyleSheet.create({
   subtitle: { color: C.muted, fontSize: 13, marginTop: 8, lineHeight: 20 },
   surfacePanel: {
     overflow: "hidden", borderRadius: 26, borderWidth: 1,
-    borderColor: "rgba(218,244,227,0.16)",
-    backgroundColor: "#0D3024",
-    shadowColor: "#000000", shadowOpacity: 0.24, shadowRadius: 22,
-    shadowOffset: { width: 0, height: 12 }, elevation: 7,
+    borderColor: "rgba(226,249,235,0.22)",
+    backgroundColor: "rgba(15,48,36,0.34)",
+    shadowColor: "#000000", shadowOpacity: 0.30, shadowRadius: 28,
+    shadowOffset: { width: 0, height: 16 }, elevation: 10,
+  },
+  surfaceTopHighlight: {
+    position: "absolute", top: 0, left: 18, right: 18, height: 1,
+    backgroundColor: "rgba(255,255,255,0.42)",
+  },
+  surfaceSideHighlight: {
+    position: "absolute", top: 14, right: 0, bottom: 14, width: 1,
+    backgroundColor: "rgba(226,249,235,0.10)",
   },
   hero: { minHeight: 340, padding: 23, marginBottom: 31 },
   heroLight: {
-    position: "absolute", top: -135, right: -100, width: 310, height: 310,
-    borderRadius: 155, backgroundColor: "rgba(106,185,139,0.12)",
+    position: "absolute", top: -145, right: -112, width: 300, height: 300,
+    borderRadius: 150, backgroundColor: "rgba(116,208,157,0.16)",
+    shadowColor: "#A8F0C6", shadowOpacity: 0.18, shadowRadius: 55,
   },
-  motif: { position: "absolute", width: 190, height: 190, right: -32, top: -38, alignItems: "center", justifyContent: "center" },
-  motifOuter: { position: "absolute", width: 174, height: 174, borderRadius: 87, borderWidth: 1, borderColor: "rgba(227,197,138,0.19)" },
-  motifInner: { position: "absolute", width: 126, height: 126, borderRadius: 63, borderWidth: 1, borderColor: "rgba(183,228,207,0.15)" },
-  motifDiamond: { position: "absolute", width: 94, height: 94, borderWidth: 1, borderColor: "rgba(227,197,138,0.20)", transform: [{ rotate: "45deg" }] },
-  motifCore: { position: "absolute", width: 52, height: 52, borderWidth: 1, borderColor: "rgba(183,228,207,0.18)", transform: [{ rotate: "45deg" }] },
-  motifRay: { position: "absolute", width: 1, height: 176, backgroundColor: "rgba(227,197,138,0.12)" },
   heroTopline: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   heroEyebrow: { flexDirection: "row", alignItems: "center", gap: 8 },
   heroEyebrowDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.mint },
@@ -655,5 +541,4 @@ const styles = StyleSheet.create({
   infoButtonText: { color: "#17372A", fontSize: 12, fontWeight: "700" },
   ambientGlowTop: { position: "absolute", top: 40, right: -150, width: 340, height: 340, borderRadius: 170, backgroundColor: "rgba(67,154,111,0.10)" },
   ambientGlowBottom: { position: "absolute", bottom: 40, left: -180, width: 360, height: 360, borderRadius: 180, backgroundColor: "rgba(42,112,81,0.10)" },
-  backgroundOrnament: { position: "absolute", top: 110, right: -40, opacity: 0.24 },
 });
