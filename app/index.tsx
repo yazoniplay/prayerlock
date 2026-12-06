@@ -393,34 +393,6 @@ export default function HomeScreen() {
             </View>
           </MotionSection>
 
-          <MotionSection delay={210} reduced={reduced}>
-            <GlassSurface style={styles.hero} tintColor="rgba(14, 32, 24, 0.28)">
-              <View style={styles.heroTopline}>
-                <View style={styles.heroEyebrow}>
-                  <View style={styles.heroEyebrowDot} />
-                  <Text style={styles.heroEyebrowText}>THE HEART OF PRAYERLOCK</Text>
-                </View>
-                <Ionicons name="sparkles-outline" size={19} color={C.gold} />
-              </View>
-
-              <View style={styles.heroCopy}>
-                <Text style={styles.heroArabic}>الصَّلَاة</Text>
-                <Text style={styles.heroTitle}>Make room for what matters.</Text>
-                <Text style={styles.heroDescription}>
-                  Build a calmer rhythm around your daily prayers, with tools
-                  designed to help you stay present.
-                </Text>
-              </View>
-
-              <View style={styles.heroFoot}>
-                <GlassInset style={styles.heroFootIcon}>
-                  <Ionicons name="heart-outline" size={17} color={C.gold} />
-                </GlassInset>
-                <Text style={styles.heroFootText}>Designed around intention, not pressure.</Text>
-              </View>
-            </GlassSurface>
-          </MotionSection>
-
           <MotionSection delay={300} reduced={reduced}>
             <View style={styles.sectionHeadingRow}>
               <View>
@@ -541,56 +513,59 @@ export default function HomeScreen() {
             </GlassSurface>
           </MotionSection>
 
-          <MotionSection delay={390} reduced={reduced}>
-            <View style={styles.sectionHeadingRow}>
-              <View>
-                <Text style={styles.sectionKicker}>THE MAIN COMMITMENT</Text>
-                <Text style={styles.sectionTitle}>PrayerLock mode</Text>
-              </View>
-              <GlassInset style={styles.comingBadge}>
-                <Text style={styles.comingBadgeText}>IN DEVELOPMENT</Text>
-              </GlassInset>
-            </View>
-
-            <GlassSurface style={styles.lockPanel}>
-              <GlassInset style={styles.lockArtwork}>
-                <LinearGradient
-                  colors={["rgba(46,145,103,0.16)", "rgba(4,24,18,0.035)"]}
-                  style={StyleSheet.absoluteFill}
-                />
-                <View style={styles.lockRingOuter} />
-                <View style={styles.lockRingInner} />
-                <Ionicons name="lock-closed" size={25} color={C.gold} />
-              </GlassInset>
-              <View style={styles.lockContent}>
-                <Text style={styles.lockTitle}>Protect your prayer time.</Text>
-                <Text style={styles.lockDescription}>
-                  An intentional pause from distractions when it is time to
-                  pray. Android device controls and a safe exit flow are being
-                  engineered before this can be enabled.
-                </Text>
-                <View style={styles.lockStatus}>
-                  <View style={styles.lockStatusDot} />
-                  <Text style={styles.lockStatusText}>NOT AVAILABLE YET</Text>
+          {prayerPreferences ? (
+            <MotionSection delay={390} reduced={reduced}>
+              <View style={styles.sectionHeadingRow}>
+                <View>
+                  <Text style={styles.sectionKicker}>PERSONALISE YOUR SCHEDULE</Text>
+                  <Text style={styles.sectionTitle}>Prayer settings</Text>
                 </View>
+                <Link href="/prayer-times" asChild>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Edit prayer settings">
+                    <GlassInset style={styles.locationChip}>
+                      <Ionicons name="create-outline" size={14} color={C.mint} />
+                      <Text style={styles.locationChipText}>EDIT</Text>
+                    </GlassInset>
+                  </Pressable>
+                </Link>
               </View>
-            </GlassSurface>
-          </MotionSection>
-
-          <MotionSection delay={470} reduced={reduced}>
-            <GlassSurface style={styles.promisePanel}>
-              <GlassInset style={styles.promiseIcon}>
-                <Ionicons name="flower-outline" size={20} color={C.mint} />
-              </GlassInset>
-              <View style={styles.promiseCopy}>
-                <Text style={styles.promiseTitle}>Built with care.</Text>
-                <Text style={styles.promiseText}>
-                  Quran text, prayer calculations and religious references
-                  will be sourced and checked before they appear here.
-                </Text>
-              </View>
-            </GlassSurface>
-          </MotionSection>
+              <GlassSurface style={styles.settingsSummaryPanel}>
+                <View style={styles.settingsSummaryRow}>
+                  <GlassInset style={styles.settingsSummaryIcon}>
+                    <Ionicons name="location-outline" size={17} color={C.mint} />
+                  </GlassInset>
+                  <View style={styles.settingsSummaryCopy}>
+                    <Text style={styles.settingsSummaryLabel}>CALCULATION LOCATION</Text>
+                    <Text style={styles.settingsSummaryValue} numberOfLines={2}>{prayerPreferences.area}</Text>
+                  </View>
+                </View>
+                <View style={styles.settingsSummaryDivider} />
+                <View style={styles.settingsSummaryGrid}>
+                  <View style={styles.settingsSummaryItem}>
+                    <Text style={styles.settingsSummaryLabel}>METHOD</Text>
+                    <Text style={styles.settingsSummaryValue}>
+                      {prayerPreferences.method === "mwl" ? "Muslim World League" :
+                        prayerPreferences.method === "egyptian" ? "Egyptian" :
+                        prayerPreferences.method === "ummAlQura" ? "Umm al-Qura" :
+                        prayerPreferences.method === "karachi" ? "Karachi" :
+                        prayerPreferences.method === "northAmerica" ? "North America" : "Türkiye"}
+                    </Text>
+                  </View>
+                  <View style={styles.settingsSummaryItem}>
+                    <Text style={styles.settingsSummaryLabel}>ASR</Text>
+                    <Text style={styles.settingsSummaryValue}>{prayerPreferences.madhab === "hanafi" ? "Hanafi" : "Shafi'i"}</Text>
+                  </View>
+                  <View style={styles.settingsSummaryItem}>
+                    <Text style={styles.settingsSummaryLabel}>HIGH-LATITUDE RULE</Text>
+                    <Text style={styles.settingsSummaryValue}>
+                      {prayerPreferences.highLatitude === "middleOfTheNight" ? "Middle of the night" :
+                        prayerPreferences.highLatitude === "seventhOfTheNight" ? "One seventh of the night" : "Twilight angle"}
+                    </Text>
+                  </View>
+                </View>
+              </GlassSurface>
+            </MotionSection>
+          ) : null}
 
           <MotionSection delay={540} reduced={reduced}>
             <View style={styles.footer}>
@@ -743,6 +718,15 @@ const styles = StyleSheet.create({
   dashboardLocationText: { color: C.muted, fontSize: 10, flex: 1 },
   manageTimesButton: { flexDirection: "row", alignItems: "center", gap: 5, paddingVertical: 6, paddingHorizontal: 9, borderRadius: 9999, backgroundColor: "rgba(183,228,207,0.07)" },
   manageTimesText: { color: C.mint, fontSize: 8, fontWeight: "800", letterSpacing: 0.8 },
+  settingsSummaryPanel: { padding: 18, borderRadius: 22 },
+  settingsSummaryRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  settingsSummaryIcon: { width: 40, height: 40, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  settingsSummaryCopy: { flex: 1, gap: 4 },
+  settingsSummaryLabel: { color: C.muted, fontSize: 8, fontWeight: "800", letterSpacing: 1.15 },
+  settingsSummaryValue: { color: C.ivory, fontSize: 11, fontWeight: "600", lineHeight: 16 },
+  settingsSummaryDivider: { height: 1, backgroundColor: C.line, marginVertical: 15 },
+  settingsSummaryGrid: { flexDirection: "row", flexWrap: "wrap", gap: 16 },
+  settingsSummaryItem: { flexGrow: 1, flexBasis: "28%", gap: 5, minWidth: 90 },
   dashboardNextCard: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 16, padding: 15, borderRadius: 19, backgroundColor: "rgba(33,101,73,0.34)", borderWidth: 1, borderColor: "rgba(183,228,207,0.16)" },
   dashboardNextEyebrow: { color: C.mint, fontSize: 8, fontWeight: "800", letterSpacing: 1.4 },
   dashboardNextName: { color: C.ivory, fontSize: 22, fontWeight: "700", marginTop: 5 },
