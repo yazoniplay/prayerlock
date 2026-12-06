@@ -244,13 +244,6 @@ export default function HomeScreen() {
       { translateY: ambient.interpolate({ inputRange: [0, 1], outputRange: [0, 36] }) },
     ],
   };
-  const ambientBottom = {
-    transform: [
-      { translateX: ambient.interpolate({ inputRange: [0, 1], outputRange: [0, -58] }) },
-      { translateY: ambient.interpolate({ inputRange: [0, 1], outputRange: [0, -42] }) },
-    ],
-  };
-
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar style="light" />
@@ -260,7 +253,6 @@ export default function HomeScreen() {
         style={StyleSheet.absoluteFill}
       />
       <Animated.View pointerEvents="none" style={[styles.ambientGlowTop, ambientTop]} />
-      <Animated.View pointerEvents="none" style={[styles.ambientGlowBottom, ambientBottom]} />
       <Animated.View pointerEvents="none" style={[styles.ambientGlowGold, ambientBottom]} />
       <View pointerEvents="none" style={styles.ambientGlowCenter} />
       <View pointerEvents="none" style={styles.ambientGlowWarmCenter} />
@@ -634,7 +626,6 @@ const styles = StyleSheet.create({
   },
   infoButtonText: { color: C.ivory, fontSize: 12, fontWeight: "700" },
   ambientGlowTop: { position: "absolute", top: -110, right: -130, width: 390, height: 390, borderRadius: 195, backgroundColor: "rgba(23,190,119,0.34)", shadowColor: "#35F0A5", shadowOpacity: 0.56, shadowRadius: 125 },
-  ambientGlowBottom: { position: "absolute", bottom: -100, left: -150, width: 390, height: 390, borderRadius: 195, backgroundColor: "rgba(18,155,181,0.28)", shadowColor: "#38DDF0", shadowOpacity: 0.48, shadowRadius: 115 },
   ambientGlowGold: { position: "absolute", top: "30%", right: -155, width: 300, height: 300, borderRadius: 150, backgroundColor: "rgba(199,151,73,0.18)", shadowColor: "#E3B76B", shadowOpacity: 0.40, shadowRadius: 95 },
   ambientGlowCenter: { position: "absolute", top: "42%", left: "18%", width: 260, height: 260, borderRadius: 130, backgroundColor: "rgba(19,111,85,0.23)", shadowColor: "#45CFA0", shadowOpacity: 0.36, shadowRadius: 100 },
   ambientGlowWarmCenter: { position: "absolute", top: "46%", left: "43%", width: 220, height: 220, borderRadius: 110, backgroundColor: "rgba(190,145,78,0.085)", shadowColor: "#DDB875", shadowOpacity: 0.24, shadowRadius: 92 },
