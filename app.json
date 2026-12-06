@@ -22,7 +22,7 @@
       "bundler": "metro",
       "name": "PrayerLock",
       "shortName": "PrayerLock",
-      "output": "static"
+      "output": "single"
     }
   }
 }
