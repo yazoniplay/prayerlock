@@ -19,6 +19,7 @@ import {
   getMonthCompletion,
   getPrayerHistory,
   getPrayerLog,
+  localDateKey,
   PRAYER_NAMES,
   type PrayerLog,
 } from "../lib/prayer-tracking";
@@ -151,6 +152,24 @@ export default function HomeScreen() {
   const monthCompletion = useMemo(() => getMonthCompletion(history, now), [history, now]);
   const loggedCount = todayLog.completed.length;
   const currentPrayer = prayerRows.find((row) => row.isPrayer && row.time.getTime() <= now.getTime());
+  const weekDays = useMemo(() => Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + index);
+    const key = localDateKey(date);
+    const record = key === todayLog.date ? todayLog : history.find((entry) => entry.date === key);
+    return {
+      key,
+      label: new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date).slice(0, 2),
+      count: record?.completed.length ?? 0,
+      isToday: index === 6,
+    };
+  }), [history, now, todayLog]);
+  const weekLogged = weekDays.reduce((total, day) => total + day.count, 0);
+  const weekPercentage = Math.round((weekLogged / 35) * 100);
+  const highLatitudeLabel = preferences?.highLatitude === "middleOfTheNight"
+    ? "Middle of the night"
+    : preferences?.highLatitude === "seventhOfTheNight"
+      ? "One seventh of the night"
+      : "Twilight angle";
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -327,6 +346,40 @@ export default function HomeScreen() {
             </View>
 
             <View style={styles.sectionBlock}>
+              <SectionTitle title="This week" detail="Prayer log · last 7 days" />
+              <View style={styles.weekCard}>
+                <View style={styles.weekSummary}>
+                  <View>
+                    <Text style={styles.weekCount}>{weekLogged}<Text style={styles.weekOutOf}> / 35</Text></Text>
+                    <Text style={styles.weekCaption}>prayers logged this week</Text>
+                  </View>
+                  <View style={styles.weekRateWrap}>
+                    <Text style={styles.weekRate}>{weekPercentage}%</Text>
+                    <Text style={styles.weekRateLabel}>OF THE WEEK</Text>
+                  </View>
+                </View>
+                <View style={styles.weekBars}>
+                  {weekDays.map((day) => (
+                    <View key={day.key} style={styles.weekDay}>
+                      <View style={styles.weekBarTrack}>
+                        <View style={[styles.weekBarFill, { height: `${Math.max(7, (day.count / 5) * 100)}%` }, day.isToday && styles.weekBarToday]} />
+                      </View>
+                      <Text style={[styles.weekDayLabel, day.isToday && styles.weekDayLabelToday]}>{day.label}</Text>
+                      <Text style={styles.weekDayCount}>{day.count}</Text>
+                    </View>
+                  ))}
+                </View>
+                <Text style={styles.weekFootnote}>Each bar represents the number of prayers you marked on that day.</Text>
+                <Link href="/track-improve" asChild>
+                  <Pressable accessibilityRole="button" style={styles.textAction}>
+                    <Text style={styles.textActionLabel}>VIEW FULL HISTORY</Text>
+                    <Ionicons name="arrow-forward" size={14} color={C.green2} />
+                  </Pressable>
+                </Link>
+              </View>
+            </View>
+
+            <View style={styles.sectionBlock}>
               <SectionTitle title="Quick access" detail="Go straight to a tool" />
               <View style={styles.quickCard}>
                 <Link href="/prayer-times" asChild>
@@ -352,6 +405,40 @@ export default function HomeScreen() {
                 </Link>
               </View>
             </View>
+
+            {preferences ? (
+              <View style={styles.sectionBlock}>
+                <SectionTitle title="Prayer calculation" detail="Your current settings" />
+                <View style={styles.calculationCard}>
+                  <View style={styles.calculationHeading}>
+                    <View style={styles.calculationIcon}><Ionicons name="options-outline" size={18} color={C.green} /></View>
+                    <View style={styles.calculationHeadingCopy}>
+                      <Text style={styles.calculationTitle}>{preferences.area}</Text>
+                      <Text style={styles.calculationSubtitle}>Saved prayer-time configuration</Text>
+                    </View>
+                  </View>
+                  <View style={styles.calculationDivider} />
+                  <View style={styles.calculationRow}>
+                    <Text style={styles.calculationLabel}>Calculation method</Text>
+                    <Text style={styles.calculationValue}>{methodLabel(preferences.method)}</Text>
+                  </View>
+                  <View style={styles.calculationRow}>
+                    <Text style={styles.calculationLabel}>Asr madhab</Text>
+                    <Text style={styles.calculationValue}>{preferences.madhab === "hanafi" ? "Hanafi" : "Shafi'i"}</Text>
+                  </View>
+                  <View style={styles.calculationRow}>
+                    <Text style={styles.calculationLabel}>High-latitude rule</Text>
+                    <Text style={styles.calculationValue}>{highLatitudeLabel}</Text>
+                  </View>
+                  <Link href="/prayer-times" asChild>
+                    <Pressable accessibilityRole="button" style={styles.calculationAction}>
+                      <Text style={styles.textActionLabel}>CHANGE SETTINGS</Text>
+                      <Ionicons name="arrow-forward" size={14} color={C.green2} />
+                    </Pressable>
+                  </Link>
+                </View>
+              </View>
+            ) : null}
 
             <View style={styles.privacyNote}>
               <Ionicons name="lock-closed-outline" size={15} color={C.green2} />
@@ -459,6 +546,34 @@ const styles = StyleSheet.create({
   statValue: { color: C.ink, fontSize: 25, fontWeight: "800", marginTop: 12, fontVariant: ["tabular-nums"] },
   statLabel: { color: C.muted, fontSize: 7, fontWeight: "800", letterSpacing: 0.8, marginTop: 4 },
   statHint: { color: C.faint, fontSize: 8, marginTop: 5, lineHeight: 12 },
+  weekCard: { backgroundColor: C.white, borderRadius: 15, borderWidth: 1, borderColor: C.line, padding: 16 },
+  weekSummary: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  weekCount: { color: C.ink, fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  weekOutOf: { color: C.faint, fontSize: 15, fontWeight: "600" },
+  weekCaption: { color: C.muted, fontSize: 9, marginTop: 2 },
+  weekRateWrap: { alignItems: "flex-end" },
+  weekRate: { color: C.green2, fontSize: 20, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  weekRateLabel: { color: C.faint, fontSize: 7, fontWeight: "800", letterSpacing: 0.8, marginTop: 2 },
+  weekBars: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 8, height: 104, marginTop: 17 },
+  weekDay: { flex: 1, alignItems: "center", justifyContent: "flex-end", height: "100%", gap: 5 },
+  weekBarTrack: { width: "100%", maxWidth: 25, height: 70, justifyContent: "flex-end", backgroundColor: C.soft, borderRadius: 6, overflow: "hidden" },
+  weekBarFill: { width: "100%", backgroundColor: "#A9C6B2", borderRadius: 6 },
+  weekBarToday: { backgroundColor: C.green2 },
+  weekDayLabel: { color: C.muted, fontSize: 8, fontWeight: "600" },
+  weekDayLabelToday: { color: C.green, fontWeight: "800" },
+  weekDayCount: { color: C.faint, fontSize: 8, fontVariant: ["tabular-nums"] },
+  weekFootnote: { color: C.faint, fontSize: 8, lineHeight: 13, marginTop: 12, marginBottom: 13 },
+  calculationCard: { backgroundColor: C.white, borderRadius: 15, borderWidth: 1, borderColor: C.line, padding: 15 },
+  calculationHeading: { flexDirection: "row", alignItems: "center", gap: 10 },
+  calculationIcon: { width: 35, height: 35, borderRadius: 11, backgroundColor: C.pale, alignItems: "center", justifyContent: "center" },
+  calculationHeadingCopy: { flex: 1 },
+  calculationTitle: { color: C.ink, fontSize: 12, fontWeight: "700" },
+  calculationSubtitle: { color: C.muted, fontSize: 9, marginTop: 3 },
+  calculationDivider: { height: 1, backgroundColor: C.line, marginVertical: 13 },
+  calculationRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 12, paddingVertical: 6 },
+  calculationLabel: { color: C.muted, fontSize: 9, flex: 0.9 },
+  calculationValue: { color: C.ink, fontSize: 9, fontWeight: "600", flex: 1.1, textAlign: "right" },
+  calculationAction: { borderTopWidth: 1, borderTopColor: C.line, marginTop: 10, paddingTop: 13, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   quickCard: { backgroundColor: C.white, borderRadius: 15, borderWidth: 1, borderColor: C.line, paddingHorizontal: 14 },
   quickRow: { flexDirection: "row", alignItems: "center", gap: 11, minHeight: 67 },
   quickIcon: { width: 35, height: 35, borderRadius: 11, backgroundColor: C.pale, alignItems: "center", justifyContent: "center" },
