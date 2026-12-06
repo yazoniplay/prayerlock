@@ -178,7 +178,7 @@ export default function HomeScreen() {
       <StatusBar style="dark" />
       <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Link href="/prayer-times" asChild>
+          <Link href="/settings" asChild>
             <Pressable accessibilityRole="button" style={styles.settingsButton}>
               <Ionicons name="settings-outline" size={18} color={C.ink} />
               <Text style={styles.settingsText}>Settings</Text>
