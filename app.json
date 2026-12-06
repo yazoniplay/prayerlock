@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "PrayerLock",
+    "slug": "prayerlock",
+    "scheme": "prayerlock",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "experiments": {
+      "typedRoutes": true
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "android": {
+      "package": "com.prayerlock.app",
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "bundler": "metro",
+      "name": "PrayerLock",
+      "shortName": "PrayerLock"
+    }
+  }
+}
