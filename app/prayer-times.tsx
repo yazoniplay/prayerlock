@@ -1,10 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import {
-  CalculationMethod,
-  Coordinates,
-  Madhab,
-  PrayerTimes,
-} from "adhan";
+import { Coordinates } from "adhan";
+import { createPrayerTimes, type PrayerCalculationMethod, type AsrMadhab } from "../lib/prayer-times";
 import * as Location from "expo-location";
 import { Link } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -20,8 +16,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-type MethodKey = "mwl" | "egyptian" | "ummAlQura" | "karachi" | "northAmerica" | "turkey";
-type MadhabKey = "shafi" | "hanafi";
+type MethodKey = PrayerCalculationMethod;
+type MadhabKey = AsrMadhab;
 type PrayerName = "Fajr" | "Sunrise" | "Dhuhr" | "Asr" | "Maghrib" | "Isha";
 
 type PrayerRow = {
@@ -51,20 +47,6 @@ const METHODS: { key: MethodKey; label: string; detail: string }[] = [
   { key: "turkey", label: "Türkiye", detail: "Diyanet-style angles" },
 ];
 
-function getParameters(method: MethodKey, madhab: MadhabKey) {
-  const methods = {
-    mwl: CalculationMethod.MuslimWorldLeague,
-    egyptian: CalculationMethod.Egyptian,
-    ummAlQura: CalculationMethod.UmmAlQura,
-    karachi: CalculationMethod.Karachi,
-    northAmerica: CalculationMethod.NorthAmerica,
-    turkey: CalculationMethod.Turkey,
-  };
-  const parameters = methods[method]();
-  parameters.madhab = madhab === "hanafi" ? Madhab.Hanafi : Madhab.Shafi;
-  return parameters;
-}
-
 function formatTime(date: Date) {
   return new Intl.DateTimeFormat(undefined, {
     hour: "2-digit",
@@ -81,7 +63,7 @@ function formatCountdown(milliseconds: number) {
 }
 
 function getPrayerRows(coordinates: Coordinates, date: Date, method: MethodKey, madhab: MadhabKey): PrayerRow[] {
-  const times = new PrayerTimes(coordinates, date, getParameters(method, madhab));
+  const times = createPrayerTimes(coordinates.latitude, coordinates.longitude, date, method, madhab);
   return [
     { name: "Fajr", time: times.fajr, isPrayer: true },
     { name: "Sunrise", time: times.sunrise, isPrayer: false },
