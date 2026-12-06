@@ -23,8 +23,10 @@ export function AnimatedScreen({ children }: { children: ReactNode }) {
   useFocusEffect(
     useCallback(() => {
       if (reduceMotion) {
-        progress.setValue(1);
-        return;
+        progress.setValue(0);
+        const fade = Animated.timing(progress, { toValue: 1, duration: 120, useNativeDriver: true });
+        fade.start();
+        return () => fade.stop();
       }
 
       progress.stopAnimation();
