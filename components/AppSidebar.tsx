@@ -34,26 +34,46 @@ const NAVIGATION = [
   },
 ];
 
-function SidebarContents({ onNavigate }: { onNavigate: () => void }) {
+function SidebarContents({
+  onNavigate,
+  collapsed = false,
+}: {
+  onNavigate: () => void;
+  collapsed?: boolean;
+}) {
   const pathname = usePathname();
   const router = useRouter();
+  const go = (path: string) => {
+    router.push(path as never);
+    onNavigate();
+  };
 
   return (
     <>
-      <View style={styles.brand}>
+      <View style={[styles.brand, collapsed && styles.brandCollapsed]}>
         <View style={styles.brandMark}>
           <Ionicons name="moon" size={19} color="#D8B978" />
         </View>
-        <View>
-          <Text style={styles.brandName}>PrayerLock</Text>
-          <Text style={styles.brandCaption}>A MOMENT FOR WHAT MATTERS</Text>
-        </View>
+        {!collapsed ? (
+          <View style={styles.brandCopy}>
+            <Text style={styles.brandName}>PrayerLock</Text>
+            <Text style={styles.brandCaption}>A MOMENT FOR WHAT MATTERS</Text>
+          </View>
+        ) : null}
+        {collapsed ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Expand sidebar"
+            onPress={() => {}}
+            style={styles.hiddenControl}
+          />
+        ) : null}
       </View>
 
       <ScrollView style={styles.navigation} contentContainerStyle={styles.navigationContent} showsVerticalScrollIndicator={false}>
         {NAVIGATION.map((group) => (
           <View key={group.label} style={styles.group}>
-            <Text style={styles.groupLabel}>{group.label}</Text>
+            {!collapsed ? <Text style={styles.groupLabel}>{group.label}</Text> : null}
             {group.items.map((item) => {
               const active = item.path === "/"
                 ? pathname === "/"
@@ -62,19 +82,18 @@ function SidebarContents({ onNavigate }: { onNavigate: () => void }) {
                 <Pressable
                   key={item.path}
                   accessibilityRole="button"
+                  accessibilityLabel={item.label}
                   accessibilityState={{ selected: active }}
-                  onPress={() => {
-                    router.push(item.path as never);
-                    onNavigate();
-                  }}
+                  onPress={() => go(item.path)}
                   style={({ pressed }) => [
                     styles.navItem,
+                    collapsed && styles.navItemCollapsed,
                     active && styles.navItemActive,
                     pressed && styles.navItemPressed,
                   ]}
                 >
                   <Ionicons name={item.icon} size={18} color={active ? C.green : C.muted} />
-                  <Text style={[styles.navLabel, active && styles.navLabelActive]}>{item.label}</Text>
+                  {!collapsed ? <Text style={[styles.navLabel, active && styles.navLabelActive]}>{item.label}</Text> : null}
                   {active ? <View style={styles.activeIndicator} /> : null}
                 </Pressable>
               );
@@ -87,27 +106,35 @@ function SidebarContents({ onNavigate }: { onNavigate: () => void }) {
         <View style={styles.bottomRule} />
         <Pressable
           accessibilityRole="button"
-          onPress={() => {
-            router.push("/prayer-times" as never);
-            onNavigate();
-          }}
-          style={({ pressed }) => [styles.settingsItem, pressed && styles.navItemPressed]}
+          accessibilityLabel="Settings"
+          accessibilityState={{ selected: pathname === "/settings" }}
+          onPress={() => go("/settings")}
+          style={({ pressed }) => [
+            styles.settingsItem,
+            collapsed && styles.settingsItemCollapsed,
+            pathname === "/settings" && styles.settingsItemActive,
+            pressed && styles.navItemPressed,
+          ]}
         >
           <View style={styles.settingsIcon}>
             <Ionicons name="settings-outline" size={17} color={C.green2} />
           </View>
-          <View style={styles.settingsCopy}>
-            <Text style={styles.settingsTitle}>Prayer settings</Text>
-            <Text style={styles.settingsCaption}>Location & calculation</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={15} color={C.faint} />
+          {!collapsed ? (
+            <View style={styles.settingsCopy}>
+              <Text style={styles.settingsTitle}>Settings</Text>
+              <Text style={styles.settingsCaption}>App & prayer preferences</Text>
+            </View>
+          ) : null}
+          {!collapsed ? <Ionicons name="chevron-forward" size={15} color={C.faint} /> : null}
         </Pressable>
-        <View style={styles.versionRow}>
-          <View style={styles.statusDot} />
-          <Text style={styles.versionText}>PRAYERLOCK</Text>
-          <Text style={styles.versionText}>·</Text>
-          <Text style={styles.versionText}>YOUR PRIVATE SPACE</Text>
-        </View>
+        {!collapsed ? (
+          <View style={styles.versionRow}>
+            <View style={styles.statusDot} />
+            <Text style={styles.versionText}>PRAYERLOCK</Text>
+            <Text style={styles.versionText}>·</Text>
+            <Text style={styles.versionText}>YOUR PRIVATE SPACE</Text>
+          </View>
+        ) : null}
       </View>
     </>
   );
@@ -117,24 +144,55 @@ export function AppSidebar() {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 900;
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const drawerX = useRef(new Animated.Value(-300)).current;
   const scrimOpacity = useRef(new Animated.Value(0)).current;
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!open) return;
     Animated.parallel([
-      Animated.spring(drawerX, { toValue: 0, speed: 22, bounciness: 5, useNativeDriver: true }),
-      Animated.timing(scrimOpacity, { toValue: 1, duration: 220, useNativeDriver: true }),
+      Animated.spring(drawerX, { toValue: 0, speed: 25, bounciness: 3, useNativeDriver: true }),
+      Animated.timing(scrimOpacity, { toValue: 1, duration: 150, useNativeDriver: true }),
     ]).start();
   }, [open, drawerX, scrimOpacity]);
 
   if (isDesktop) {
     return (
-      <View style={styles.desktopSidebar}>
-        <SidebarContents onNavigate={() => setOpen(false)} />
+      <View style={[styles.desktopSidebar, collapsed && styles.desktopSidebarCollapsed]}>
+        <View style={[styles.desktopTop, collapsed && styles.desktopTopCollapsed]}>
+          {collapsed ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Expand sidebar"
+              onPress={() => setCollapsed(false)}
+              style={styles.collapseButton}
+            >
+              <Ionicons name="chevron-forward" size={17} color={C.muted} />
+            </Pressable>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Collapse sidebar"
+              onPress={() => setCollapsed(true)}
+              style={styles.collapseButton}
+            >
+              <Ionicons name="chevron-back" size={17} color={C.muted} />
+            </Pressable>
+          )}
+        </View>
+        <SidebarContents onNavigate={() => setOpen(false)} collapsed={collapsed} />
       </View>
     );
   }
+
+  const sectionName = pathname === "/prayer-times"
+    ? "PRAYER TIMES"
+    : pathname === "/track-improve"
+      ? "TRACK & IMPROVE"
+      : pathname === "/settings"
+        ? "SETTINGS"
+        : "OVERVIEW";
 
   return (
     <>
@@ -152,11 +210,18 @@ export function AppSidebar() {
         </View>
         <Text style={styles.mobileBrandName}>PrayerLock</Text>
         <View style={{ flex: 1 }} />
-        <Text style={styles.mobileSection}>{usePathname() === "/prayer-times" ? "PRAYER TIMES" : usePathname() === "/track-improve" ? "TRACK & IMPROVE" : "OVERVIEW"}</Text>
+        <Text style={styles.mobileSection}>{sectionName}</Text>
       </View>
       {open ? (
         <View style={styles.mobileOverlay}>
-          <Animated.View style={[styles.scrim, { opacity: scrimOpacity }]}><Pressable accessibilityRole="button" accessibilityLabel="Close navigation" style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} /></Animated.View>
+          <Animated.View style={[styles.scrim, { opacity: scrimOpacity }]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close navigation"
+              style={StyleSheet.absoluteFill}
+              onPress={() => setOpen(false)}
+            />
+          </Animated.View>
           <Animated.View style={[styles.mobileDrawer, { transform: [{ translateX: drawerX }] }]}>
             <View style={styles.drawerTop}>
               <Text style={styles.drawerEyebrow}>NAVIGATION</Text>
@@ -181,10 +246,16 @@ const styles = StyleSheet.create({
     borderRightWidth: 1,
     borderRightColor: C.line,
     paddingHorizontal: 19,
-    paddingTop: 25,
+    paddingTop: 12,
     paddingBottom: 17,
   },
+  desktopSidebarCollapsed: { width: 76, paddingHorizontal: 10 },
+  desktopTop: { height: 27, alignItems: "flex-end", justifyContent: "center", marginBottom: 4 },
+  desktopTopCollapsed: { alignItems: "center" },
+  collapseButton: { width: 28, height: 28, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: C.page },
   brand: { flexDirection: "row", alignItems: "center", gap: 11, paddingHorizontal: 5, paddingBottom: 27 },
+  brandCollapsed: { justifyContent: "center", paddingHorizontal: 0 },
+  brandCopy: { flex: 1 },
   brandMark: { width: 39, height: 39, borderRadius: 12, backgroundColor: C.green, alignItems: "center", justifyContent: "center" },
   brandName: { color: C.ink, fontSize: 16, fontWeight: "800", letterSpacing: -0.5 },
   brandCaption: { color: C.faint, fontSize: 7, fontWeight: "800", letterSpacing: 0.8, marginTop: 4 },
@@ -193,14 +264,17 @@ const styles = StyleSheet.create({
   group: { marginBottom: 24 },
   groupLabel: { color: C.faint, fontSize: 8, fontWeight: "800", letterSpacing: 1.4, marginHorizontal: 10, marginBottom: 9 },
   navItem: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 11, borderRadius: 10, marginBottom: 3, position: "relative" },
+  navItemCollapsed: { justifyContent: "center", paddingHorizontal: 0 },
   navItemActive: { backgroundColor: C.pale },
   navItemPressed: { opacity: 0.72 },
   navLabel: { color: C.muted, fontSize: 12, fontWeight: "600", flex: 1 },
   navLabelActive: { color: C.green, fontWeight: "800" },
-  activeIndicator: { width: 4, height: 19, borderRadius: 3, backgroundColor: C.green2, position: "absolute", right: 0 },
+  activeIndicator: { width: 3, height: 19, borderRadius: 3, backgroundColor: C.green2, position: "absolute", right: 0 },
   sidebarBottom: { marginTop: "auto" },
   bottomRule: { height: 1, backgroundColor: C.line, marginBottom: 13 },
-  settingsItem: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingHorizontal: 5 },
+  settingsItem: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingHorizontal: 5, borderRadius: 10 },
+  settingsItemCollapsed: { justifyContent: "center", paddingHorizontal: 0 },
+  settingsItemActive: { backgroundColor: C.pale },
   settingsIcon: { width: 33, height: 33, borderRadius: 10, backgroundColor: C.pale, alignItems: "center", justifyContent: "center" },
   settingsCopy: { flex: 1 },
   settingsTitle: { color: C.ink, fontSize: 11, fontWeight: "700" },
