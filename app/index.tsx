@@ -277,12 +277,15 @@ export default function HomeScreen() {
                   <Text style={styles.progressFraction}>{loggedCount}<Text style={styles.progressDenominator}> / 5</Text></Text>
                 </View>
                 <View style={styles.prayerProgressRow}>
-                  {PRAYER_NAMES.map((name) => {
+                  {PRAYER_NAMES.map((name, index) => {
                     const done = todayLog.completed.includes(name);
                     return (
                       <View key={name} style={styles.prayerProgressItem}>
-                        <View style={[styles.prayerProgressIcon, done && styles.prayerProgressIconDone]}>
-                          <Ionicons name={done ? "checkmark" : "ellipse-outline"} size={16} color={done ? C.white : C.faint} />
+                        <View style={styles.beadTrack}>
+                          {index > 0 ? <View style={[styles.beadConnector, todayLog.completed.includes(PRAYER_NAMES[index - 1]) && done && styles.beadConnectorDone]} /> : null}
+                          <View style={[styles.prayerProgressIcon, done && styles.prayerProgressIconDone]}>
+                            <Ionicons name={done ? "checkmark" : "ellipse-outline"} size={15} color={done ? "#102A23" : C.faint} />
+                          </View>
                         </View>
                         <Text style={[styles.prayerProgressArabic, done && styles.prayerProgressNameDone]}>{arabicPrayerName(name)}</Text>
                         <Text style={[styles.prayerProgressName, done && styles.prayerProgressNameDone]}>{name}</Text>
@@ -538,8 +541,11 @@ const createStyles = (C: typeof DARK | typeof LIGHT) => StyleSheet.create({
   beadTrack: { width: "100%", alignItems: "center", justifyContent: "center" },
   beadConnector: { position: "absolute", width: "100%", height: 2, backgroundColor: C.line, left: "-50%" },
   beadConnectorDone: { backgroundColor: C.gold },
+  beadTrack: { width: "100%", alignItems: "center", justifyContent: "center" },
+  beadConnector: { position: "absolute", width: "100%", height: 2, backgroundColor: C.line, left: "-50%" },
+  beadConnectorDone: { backgroundColor: C.gold },
   prayerProgressItem: { alignItems: "center", gap: 7, flex: 1 },
-  prayerProgressIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.soft, borderWidth: 1, borderColor: C.line, alignItems: "center", justifyContent: "center" },
+  prayerProgressIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.soft, borderWidth: 1, borderColor: C.line, alignItems: "center", justifyContent: "center", zIndex: 1 },
   prayerProgressIconDone: { backgroundColor: C.green2, borderColor: C.green2 },
   prayerProgressArabic: { color: C.gold, fontSize: 14, fontFamily: "serif" },
   prayerProgressName: { color: C.muted, fontSize: 9, fontWeight: "600" },
