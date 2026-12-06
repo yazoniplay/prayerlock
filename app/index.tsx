@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { Link, useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { AnimatedScreen } from "../components/AnimatedScreen";
 import { getPrayerSchedule, type PrayerScheduleEntry } from "../lib/prayer-times";
 import { loadPrayerPreferences, type PrayerPreferences } from "../lib/prayer-preferences";
 import {
@@ -172,6 +173,7 @@ export default function HomeScreen() {
       : "Twilight angle";
 
   return (
+    <AnimatedScreen>
     <SafeAreaView style={styles.safe}>
       <StatusBar style="dark" />
       <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
@@ -447,6 +449,7 @@ export default function HomeScreen() {
       </ScrollView>
       {loading ? <View pointerEvents="none" style={styles.loadingIndicator}><ActivityIndicator size="small" color={C.green2} /></View> : null}
     </SafeAreaView>
+    </AnimatedScreen>
   );
 }
 
