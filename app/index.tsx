@@ -179,6 +179,22 @@ export default function HomeScreen() {
     }, []),
   );
 
+  const prayerRows = useMemo<PrayerScheduleEntry[]>(() => {
+    if (!preferences) return [];
+    try {
+      return getPrayerSchedule(
+        preferences.latitude,
+        preferences.longitude,
+        now,
+        preferences.method,
+        preferences.madhab,
+        preferences.highLatitude,
+      );
+    } catch {
+      return [];
+    }
+  }, [preferences, now]);
+
   const nextPrayer = useMemo(() => {
     const upcoming = prayerRows.find((row) => row.isPrayer && row.time.getTime() > now.getTime());
     if (upcoming) return upcoming;
