@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
-import { useCallback, useEffect, useMemo, useState, type ComponentProps } from "react";
+import { useCallback, useEffect, useMemo, useState, type ComponentProps, type ReactNode } from "react";
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -193,7 +193,7 @@ function DayCardRow({
   title: string;
   subtitle: string;
   onPress?: () => void;
-  right: React.ReactNode;
+  right: ReactNode;
   disabled?: boolean;
 }) {
   return (
@@ -408,6 +408,7 @@ export default function HomeScreen() {
               {SCHEDULE_NAMES.map((name, index) => {
                 const entry = prayerRows.find((row) => row.name === name);
                 const active = nextPrayer?.name === name;
+                const displayTime = active && nextPrayer ? nextPrayer.time : entry?.time;
                 return (
                   <View key={name} style={styles.scheduleCellWrap}>
                     <View style={[styles.scheduleCell, active && styles.scheduleCellActive]}>
@@ -415,7 +416,7 @@ export default function HomeScreen() {
                         {name}
                       </Text>
                       <Text style={[styles.scheduleTime, active && styles.scheduleTimeActive]}>
-                        {entry ? clockTime(entry.time) : "--:--"}
+                        {displayTime ? clockTime(displayTime) : "--:--"}
                       </Text>
                     </View>
                     {index < SCHEDULE_NAMES.length - 1 ? <View style={styles.scheduleDot} /> : null}
@@ -548,7 +549,7 @@ const styles = StyleSheet.create({
   background: { ...StyleSheet.absoluteFillObject },
   topGlow: { position: "absolute", top: 0, right: -40, width: "100%", height: 500, opacity: 0.9 },
   sideGlow: { position: "absolute", left: -100, top: 250, width: 280, height: 700, opacity: 0.7 },
-  header: { minHeight: 73, paddingHorizontal: 22, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  header: { minHeight: 56, paddingHorizontal: 22, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   brandLockup: { flexDirection: "row", alignItems: "center", gap: 10 },
   brandShield: { width: 43, height: 48, alignItems: "center", justifyContent: "center" },
   brandLock: { position: "absolute", alignItems: "center", justifyContent: "center", top: 18, left: 15 },
@@ -560,69 +561,69 @@ const styles = StyleSheet.create({
   headerActionDisabled: { opacity: 0.78 },
   headerRule: { height: 1, backgroundColor: "rgba(213,226,210,0.13)" },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: 21, paddingTop: 10, paddingBottom: 17 },
-  greetingBlock: { alignItems: "center", paddingTop: 8, paddingBottom: 25 },
-  arabicGreeting: { color: C.goldBright, fontSize: 31, lineHeight: 48, fontFamily: "serif", textAlign: "center" },
-  greeting: { color: C.text, fontSize: 37, lineHeight: 47, fontFamily: "Georgia", textAlign: "center", letterSpacing: -0.7 },
-  datePill: { marginTop: 13, paddingHorizontal: 13, paddingVertical: 8, borderRadius: 22, borderWidth: 1, borderColor: "rgba(223,232,218,0.17)", backgroundColor: "rgba(221,231,219,0.08)", flexDirection: "row", alignItems: "center", gap: 8, maxWidth: "100%" },
-  dateText: { color: "#DEE6DC", fontSize: 12, flexShrink: 1 },
-  prayerCard: { borderRadius: 23, borderWidth: 1.4, borderColor: "rgba(120,214,177,0.45)", paddingHorizontal: 18, paddingTop: 16, paddingBottom: 13, overflow: "hidden", shadowColor: "#D6B56E", shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 5 }, elevation: 7 },
+  content: { paddingHorizontal: 20, paddingTop: 5, paddingBottom: 12 },
+  greetingBlock: { alignItems: "center", paddingTop: 3, paddingBottom: 15 },
+  arabicGreeting: { color: C.goldBright, fontSize: 24, lineHeight: 32, fontFamily: "serif", textAlign: "center" },
+  greeting: { color: C.text, fontSize: 28, lineHeight: 35, fontFamily: "Georgia", textAlign: "center", letterSpacing: -0.7 },
+  datePill: { marginTop: 8, paddingHorizontal: 11, paddingVertical: 6, borderRadius: 22, borderWidth: 1, borderColor: "rgba(223,232,218,0.17)", backgroundColor: "rgba(221,231,219,0.08)", flexDirection: "row", alignItems: "center", gap: 8, maxWidth: "100%" },
+  dateText: { color: "#DEE6DC", fontSize: 10, flexShrink: 1 },
+  prayerCard: { borderRadius: 21, borderWidth: 1.4, borderColor: "rgba(120,214,177,0.45)", paddingHorizontal: 16, paddingTop: 9, paddingBottom: 8, overflow: "hidden", shadowColor: "#D6B56E", shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 5 }, elevation: 7 },
   prayerCardGlow: { position: "absolute", top: -50, right: 15, width: 180, height: 140, borderRadius: 90, backgroundColor: "rgba(220,196,124,0.08)" },
-  prayerCardMain: { minHeight: 118, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 7 },
+  prayerCardMain: { minHeight: 78, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 7 },
   prayerHeroCopy: { flex: 1, minWidth: 0, paddingVertical: 5 },
-  prayerHeroTitle: { color: C.goldBright, fontSize: 35, lineHeight: 43, fontWeight: "800", fontFamily: "Georgia", letterSpacing: 0.3 },
+  prayerHeroTitle: { color: C.goldBright, fontSize: 30, lineHeight: 35, fontWeight: "800", fontFamily: "Georgia", letterSpacing: 0.3 },
   lockMessage: { alignSelf: "flex-start", marginTop: 7, borderRadius: 17, backgroundColor: "rgba(234,244,235,0.09)", borderWidth: 1, borderColor: "rgba(234,244,235,0.13)", paddingHorizontal: 9, paddingVertical: 6, flexDirection: "row", alignItems: "center", gap: 6, maxWidth: "100%" },
-  lockMessageText: { color: "#E0EAE2", fontSize: 10, flexShrink: 1 },
-  countdownRing: { width: 95, height: 95, alignItems: "center", justifyContent: "center" },
+  lockMessageText: { color: "#E0EAE2", fontSize: 9, flexShrink: 1 },
+  countdownRing: { width: 74, height: 74, alignItems: "center", justifyContent: "center" },
   countdownRingCopy: { position: "absolute", alignItems: "center", justifyContent: "center" },
   countdownRingLabel: { color: "#D8E6DA", fontSize: 9 },
   countdownRingTime: { color: C.goldBright, fontSize: 15, fontWeight: "700", marginTop: 2, fontVariant: ["tabular-nums"] },
   setLocationButton: { backgroundColor: C.goldBright, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 16 },
   setLocationText: { color: C.forestDeep, fontSize: 12, fontWeight: "700" },
-  prayerCardDivider: { height: 1, backgroundColor: "rgba(231,235,221,0.17)", marginTop: 8, marginBottom: 11 },
+  prayerCardDivider: { height: 1, backgroundColor: "rgba(231,235,221,0.17)", marginTop: 3, marginBottom: 5 },
   scheduleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 1 },
   scheduleCellWrap: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center" },
-  scheduleCell: { flex: 1, minWidth: 0, minHeight: 45, borderRadius: 9, alignItems: "center", justifyContent: "center", paddingHorizontal: 1, borderWidth: 1, borderColor: "transparent" },
+  scheduleCell: { flex: 1, minWidth: 0, minHeight: 37, borderRadius: 9, alignItems: "center", justifyContent: "center", paddingHorizontal: 1, borderWidth: 1, borderColor: "transparent" },
   scheduleCellActive: { borderColor: C.goldBright, backgroundColor: "rgba(221,185,110,0.09)" },
   scheduleName: { color: "#AFC0B9", fontSize: 9, marginBottom: 3 },
   scheduleNameActive: { color: C.goldBright, fontWeight: "700" },
   scheduleTime: { color: "#F1F4EB", fontSize: 10, fontWeight: "600", fontVariant: ["tabular-nums"] },
   scheduleTimeActive: { color: C.goldBright, fontWeight: "800" },
   scheduleDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: "rgba(211,226,215,0.32)", marginHorizontal: 1 },
-  sectionHeading: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 26, marginBottom: 12 },
+  sectionHeading: { flexDirection: "row", alignItems: "center", gap: 9, marginTop: 17, marginBottom: 8 },
   sectionLabel: { color: "#AFC0B8", fontSize: 11, letterSpacing: 1.5, fontWeight: "700" },
   sectionLine: { flex: 1, height: 1, backgroundColor: "rgba(221,185,110,0.42)" },
-  dayCards: { gap: 8 },
-  dayCardRow: { minHeight: 72, flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingVertical: 9, borderRadius: 16, backgroundColor: "rgba(220,238,225,0.075)", borderWidth: 1, borderColor: "rgba(221,237,226,0.16)", gap: 10 },
-  dayRowIcon: { width: 34, alignItems: "center", justifyContent: "center" },
+  dayCards: { gap: 6 },
+  dayCardRow: { minHeight: 49, flexDirection: "row", alignItems: "center", paddingHorizontal: 11, paddingVertical: 6, borderRadius: 16, backgroundColor: "rgba(220,238,225,0.075)", borderWidth: 1, borderColor: "rgba(221,237,226,0.16)", gap: 10 },
+  dayRowIcon: { width: 29, alignItems: "center", justifyContent: "center" },
   dayRowCopy: { flex: 1, minWidth: 0 },
-  dayRowTitle: { color: C.text, fontSize: 15, fontWeight: "700" },
-  dayRowSubtitle: { color: C.muted, fontSize: 11, marginTop: 3 },
+  dayRowTitle: { color: C.text, fontSize: 13, fontWeight: "700" },
+  dayRowSubtitle: { color: C.muted, fontSize: 10, marginTop: 3 },
   comingSoonPill: { flexDirection: "row", alignItems: "center", gap: 5 },
   comingSoonText: { color: C.faint, fontSize: 8, letterSpacing: 0.6, fontWeight: "800" },
-  habitDots: { flexDirection: "row", alignItems: "center", gap: 5, paddingRight: 2 },
-  habitDot: { width: 11, height: 11, borderRadius: 6, borderWidth: 1.5, borderColor: "rgba(183,205,196,0.35)" },
+  habitDots: { flexDirection: "row", alignItems: "center", gap: 4, paddingRight: 2 },
+  habitDot: { width: 10, height: 10, borderRadius: 6, borderWidth: 1.5, borderColor: "rgba(183,205,196,0.35)" },
   habitDotDone: { backgroundColor: C.goldBright, borderColor: C.goldBright },
   weekRight: { flexDirection: "row", alignItems: "center", gap: 8 },
-  weekBars: { height: 43, flexDirection: "row", alignItems: "flex-end", gap: 3 },
-  weekBarTrack: { width: 6, height: 43, justifyContent: "flex-end", borderRadius: 4, backgroundColor: "rgba(166,198,181,0.08)", overflow: "hidden" },
+  weekBars: { height: 34, flexDirection: "row", alignItems: "flex-end", gap: 3 },
+  weekBarTrack: { width: 5, height: 34, justifyContent: "flex-end", borderRadius: 4, backgroundColor: "rgba(166,198,181,0.08)", overflow: "hidden" },
   weekBarFill: { width: "100%", borderRadius: 4, backgroundColor: "rgba(166,198,181,0.2)" },
   weekBarActive: { backgroundColor: "rgba(131,190,157,0.45)" },
   viewPill: { flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: "rgba(221,185,110,0.48)", backgroundColor: "rgba(221,185,110,0.08)" },
   viewText: { color: C.goldBright, fontSize: 8, fontWeight: "800", letterSpacing: 0.6 },
-  verseCard: { minHeight: 150, marginTop: 16, borderRadius: 19, backgroundColor: "rgba(20,46,48,0.94)", borderWidth: 1, borderColor: "rgba(174,199,177,0.22)", overflow: "hidden", justifyContent: "center", shadowColor: "#D6B56E", shadowOpacity: 0.10, shadowRadius: 15, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
-  verseContent: { alignItems: "center", paddingHorizontal: 21, paddingTop: 17, paddingBottom: 20 },
-  verseEyebrow: { color: C.goldBright, fontSize: 11, fontWeight: "800", letterSpacing: 1.3, marginBottom: 8 },
-  verseArabic: { color: C.goldBright, fontSize: 26, lineHeight: 43, textAlign: "center", fontFamily: "serif", writingDirection: "rtl" },
-  verseTranslation: { color: C.text, fontSize: 12, lineHeight: 19, textAlign: "center", marginTop: 5, fontFamily: "Georgia", fontStyle: "italic" },
-  verseReference: { color: C.muted, fontSize: 9, marginTop: 8, letterSpacing: 0.5 },
-  verseActions: { position: "absolute", bottom: 11, right: 13, flexDirection: "row", gap: 13 },
-  locationFoot: { minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingTop: 8, paddingBottom: 2 },
+  verseCard: { minHeight: 112, marginTop: 12, borderRadius: 19, backgroundColor: "rgba(20,46,48,0.94)", borderWidth: 1, borderColor: "rgba(174,199,177,0.22)", overflow: "hidden", justifyContent: "center", shadowColor: "#D6B56E", shadowOpacity: 0.10, shadowRadius: 15, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+  verseContent: { alignItems: "center", paddingHorizontal: 18, paddingTop: 10, paddingBottom: 13 },
+  verseEyebrow: { color: C.goldBright, fontSize: 9, fontWeight: "800", letterSpacing: 1.3, marginBottom: 8 },
+  verseArabic: { color: C.goldBright, fontSize: 21, lineHeight: 32, textAlign: "center", fontFamily: "serif", writingDirection: "rtl" },
+  verseTranslation: { color: C.text, fontSize: 10, lineHeight: 15, textAlign: "center", marginTop: 5, fontFamily: "Georgia", fontStyle: "italic" },
+  verseReference: { color: C.muted, fontSize: 8, marginTop: 5, letterSpacing: 0.5 },
+  verseActions: { position: "absolute", bottom: 7, right: 9, flexDirection: "row", gap: 13 },
+  locationFoot: { minHeight: 29, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingTop: 8, paddingBottom: 2 },
   locationText: { color: C.muted, fontSize: 10, maxWidth: "60%" },
   locationDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: C.faint },
   changeLocation: { color: C.goldBright, fontSize: 9, fontWeight: "800", letterSpacing: 0.7 },
-  tabBar: { marginHorizontal: 22, marginTop: 5, marginBottom: 8, minHeight: 66, borderRadius: 36, borderWidth: 1, borderColor: "rgba(207,227,211,0.22)", backgroundColor: "rgba(85,109,99,0.34)", flexDirection: "row", alignItems: "center", justifyContent: "space-around", paddingHorizontal: 5, paddingTop: 5, paddingBottom: 4 },
-  tabItem: { flex: 1, alignItems: "center", justifyContent: "center", gap: 3, minHeight: 55 },
+  tabBar: { marginHorizontal: 22, marginTop: 3, marginBottom: 5, minHeight: 57, borderRadius: 36, borderWidth: 1, borderColor: "rgba(207,227,211,0.22)", backgroundColor: "rgba(85,109,99,0.34)", flexDirection: "row", alignItems: "center", justifyContent: "space-around", paddingHorizontal: 5, paddingTop: 5, paddingBottom: 4 },
+  tabItem: { flex: 1, alignItems: "center", justifyContent: "center", gap: 2, minHeight: 49 },
   tabLabel: { color: C.muted, fontSize: 10, fontWeight: "600" },
   tabLabelActive: { color: C.goldBright, fontWeight: "800" },
   tabLabelDisabled: { color: "#697E77" },
