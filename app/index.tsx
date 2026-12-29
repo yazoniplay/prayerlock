@@ -69,22 +69,27 @@ function dateLabels(date: Date) {
     day: "numeric",
     month: "long",
   }).format(date);
+
   let hijri = "";
-  try {
-    hijri = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }).format(date);
-  } catch {
+  for (const calendar of ["islamic-umalqura", "islamic"]) {
     try {
-      hijri = new Intl.DateTimeFormat("en-u-ca-islamic", {
+      const formatter = new Intl.DateTimeFormat("en-u-ca-" + calendar + "-nu-latn", {
         day: "numeric",
         month: "long",
         year: "numeric",
-      }).format(date);
+      });
+      // Some browser Intl implementations silently ignore the requested calendar.
+      if (!formatter.resolvedOptions().calendar.startsWith("islamic")) continue;
+      const parts = formatter.formatToParts(date);
+      const day = parts.find((part) => part.type === "day")?.value;
+      const month = parts.find((part) => part.type === "month")?.value;
+      const year = parts.find((part) => part.type === "year")?.value;
+      if (day && month && year) {
+        hijri = day + " " + month + " " + year;
+        break;
+      }
     } catch {
-      hijri = "";
+      // Try the next supported Islamic calendar.
     }
   }
   return { gregorian, hijri };
@@ -150,7 +155,7 @@ function WeekBars({ values }: { values: number[] }) {
           <View
             style={[
               styles.weekBarFill,
-              { height: Math.max(4, (value / 5) * 34) },
+              { height: Math.max(4, (value / 5) * 28) },
               value > 0 && styles.weekBarActive,
             ]}
           />
@@ -342,7 +347,7 @@ export default function HomeScreen() {
               </View>
             </View>
             <View>
-              <Text style={styles.brandName}>Prayerlock</Text>
+              <Text style={styles.brandName}>PrayerLock</Text>
               <View style={styles.modePill}>
                 <Ionicons name="lock-closed" size={9} color={C.goldBright} />
                 <Text style={styles.modeText}>PrayerLock Mode · Coming soon</Text>
@@ -391,7 +396,7 @@ export default function HomeScreen() {
                 <View style={styles.lockMessage}>
                   <Ionicons name="hourglass-outline" size={14} color={C.goldBright} />
                   <Text style={styles.lockMessageText}>
-                    {countdown ? "Next salah begins in " + (countdown.hours > 0 ? countdown.hours + " hr " : "") + countdown.minutes + " min" : "Set your prayer location"}
+                    {countdown ? "Auto-lock setup coming soon" : "Set your prayer location"}
                   </Text>
                 </View>
               </View>
@@ -449,7 +454,12 @@ export default function HomeScreen() {
               title={"Habits " + (loading ? "—" : completed + "/5")}
               subtitle={completed === 5 ? "All prayers completed" : "Next: Keep up with your salah"}
               onPress={goHabits}
-              right={<HabitDots completed={completed} />}
+              right={
+                <View style={styles.habitRight}>
+                  <HabitDots completed={completed} />
+                  <Ionicons name="chevron-forward" size={17} color={C.muted} />
+                </View>
+              }
             />
             <DayCardRow
               icon="stats-chart-outline"
@@ -561,7 +571,7 @@ const styles = StyleSheet.create({
   headerActionDisabled: { opacity: 0.78 },
   headerRule: { height: 1, backgroundColor: "rgba(213,226,210,0.13)" },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: 20, paddingTop: 5, paddingBottom: 12 },
+  content: { paddingHorizontal: 20, paddingTop: 5, paddingBottom: 26 },
   greetingBlock: { alignItems: "center", paddingTop: 3, paddingBottom: 15 },
   arabicGreeting: { color: C.goldBright, fontSize: 24, lineHeight: 32, fontFamily: "serif", textAlign: "center" },
   greeting: { color: C.text, fontSize: 28, lineHeight: 35, fontFamily: "Georgia", textAlign: "center", letterSpacing: -0.7 },
@@ -599,14 +609,15 @@ const styles = StyleSheet.create({
   dayRowCopy: { flex: 1, minWidth: 0 },
   dayRowTitle: { color: C.text, fontSize: 13, fontWeight: "700" },
   dayRowSubtitle: { color: C.muted, fontSize: 10, marginTop: 3 },
-  comingSoonPill: { flexDirection: "row", alignItems: "center", gap: 5 },
-  comingSoonText: { color: C.faint, fontSize: 8, letterSpacing: 0.6, fontWeight: "800" },
+  comingSoonPill: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: "rgba(221,185,110,0.34)", backgroundColor: "rgba(221,185,110,0.06)" },
+  comingSoonText: { color: C.goldBright, fontSize: 8, letterSpacing: 0.6, fontWeight: "800" },
+  habitRight: { flexDirection: "row", alignItems: "center", gap: 7 },
   habitDots: { flexDirection: "row", alignItems: "center", gap: 4, paddingRight: 2 },
   habitDot: { width: 10, height: 10, borderRadius: 6, borderWidth: 1.5, borderColor: "rgba(183,205,196,0.35)" },
   habitDotDone: { backgroundColor: C.goldBright, borderColor: C.goldBright },
   weekRight: { flexDirection: "row", alignItems: "center", gap: 8 },
-  weekBars: { height: 34, flexDirection: "row", alignItems: "flex-end", gap: 3 },
-  weekBarTrack: { width: 5, height: 34, justifyContent: "flex-end", borderRadius: 4, backgroundColor: "rgba(166,198,181,0.08)", overflow: "hidden" },
+  weekBars: { height: 28, flexDirection: "row", alignItems: "center", gap: 3 },
+  weekBarTrack: { width: 5, height: 28, justifyContent: "flex-end", borderRadius: 4, backgroundColor: "rgba(166,198,181,0.08)", overflow: "hidden" },
   weekBarFill: { width: "100%", borderRadius: 4, backgroundColor: "rgba(166,198,181,0.2)" },
   weekBarActive: { backgroundColor: "rgba(131,190,157,0.45)" },
   viewPill: { flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: "rgba(221,185,110,0.48)", backgroundColor: "rgba(221,185,110,0.08)" },
@@ -617,7 +628,7 @@ const styles = StyleSheet.create({
   verseArabic: { color: C.goldBright, fontSize: 21, lineHeight: 32, textAlign: "center", fontFamily: "serif", writingDirection: "rtl" },
   verseTranslation: { color: C.text, fontSize: 10, lineHeight: 15, textAlign: "center", marginTop: 5, fontFamily: "Georgia", fontStyle: "italic" },
   verseReference: { color: C.muted, fontSize: 8, marginTop: 5, letterSpacing: 0.5 },
-  verseActions: { position: "absolute", bottom: 7, right: 9, flexDirection: "row", gap: 13 },
+  verseActions: { position: "absolute", bottom: 12, right: 14, flexDirection: "row", gap: 13 },
   locationFoot: { minHeight: 29, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingTop: 8, paddingBottom: 2 },
   locationText: { color: C.muted, fontSize: 10, maxWidth: "60%" },
   locationDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: C.faint },
