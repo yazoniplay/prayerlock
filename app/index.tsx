@@ -18,7 +18,6 @@ import {
   getCompletionStreak,
   getPrayerHistory,
   getPrayerLog,
-  PRAYER_NAMES,
   type PrayerLog,
 } from "../lib/prayer-tracking";
 
@@ -36,25 +35,6 @@ const C = {
   border: "rgba(214,185,119,0.16)",
   divider: "rgba(255,255,255,0.07)",
 };
-
-const PRAYER_ICONS: Record<(typeof PRAYER_NAMES)[number], ComponentProps<typeof Ionicons>["name"]> = {
-  Fajr: "sunny-outline",
-  Dhuhr: "sunny-outline",
-  Asr: "partly-sunny-outline",
-  Maghrib: "cloudy-night-outline",
-  Isha: "moon-outline",
-};
-
-function prayerArabic(name: string) {
-  switch (name) {
-    case "Fajr": return "الفجر";
-    case "Dhuhr": return "الظهر";
-    case "Asr": return "العصر";
-    case "Maghrib": return "المغرب";
-    case "Isha": return "العشاء";
-    default: return "";
-  }
-}
 
 function clockTime(date: Date) {
   return new Intl.DateTimeFormat(undefined, {
@@ -199,22 +179,6 @@ export default function HomeScreen() {
     }, []),
   );
 
-  const prayerRows = useMemo<PrayerScheduleEntry[]>(() => {
-    if (!preferences) return [];
-    try {
-      return getPrayerSchedule(
-        preferences.latitude,
-        preferences.longitude,
-        now,
-        preferences.method,
-        preferences.madhab,
-        preferences.highLatitude,
-      );
-    } catch {
-      return [];
-    }
-  }, [preferences, now]);
-
   const nextPrayer = useMemo(() => {
     const upcoming = prayerRows.find((row) => row.isPrayer && row.time.getTime() > now.getTime());
     if (upcoming) return upcoming;
@@ -236,11 +200,6 @@ export default function HomeScreen() {
 
   const completed = todayLog.completed.length;
   const streak = useMemo(() => getCompletionStreak(history, now), [history, now]);
-  const prayerTimeByName = useMemo(() => {
-    const result = new Map<string, Date>();
-    prayerRows.forEach((row) => { if (row.isPrayer) result.set(row.name, row.time); });
-    return result;
-  }, [prayerRows]);
   const dates = useMemo(() => dateLabels(now), [now]);
 
   const goPrayer = () => router.push("/prayer-times");
@@ -310,23 +269,7 @@ export default function HomeScreen() {
             )}
           </View>
 
-          <View style={styles.prayerStrip}>
-            {PRAYER_NAMES.map((name) => {
-              const active = nextPrayer?.name === name;
-              const time = active ? nextPrayer.time : prayerTimeByName.get(name);
-              return (
-                <View key={name} style={[styles.prayerMiniCard, active && styles.prayerMiniCardActive]}>
-                  <Ionicons name={PRAYER_ICONS[name]} size={17} color={active ? C.background : C.gold} />
-                  <Text numberOfLines={1} style={[styles.prayerMiniName, active && styles.prayerMiniNameActive]}>
-                    {name}
-                  </Text>
-                  <Text style={[styles.prayerMiniTime, active && styles.prayerMiniTimeActive]}>
-                    {time ? clockTime(time) : "--:--"}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
+          <View style={styles.heroSpacer} />
 
           <SectionLabel>YOUR DAY</SectionLabel>
           <View style={styles.dayCard}>
@@ -444,13 +387,7 @@ const styles = StyleSheet.create({
   nextPrayerMeta: { color: "#D2DCDD", fontSize: 17, marginTop: 5, fontVariant: ["tabular-nums"] },
   setupLink: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 12, paddingVertical: 8 },
   setupLinkText: { color: C.gold, fontSize: 13, fontWeight: "700" },
-  prayerStrip: { flexDirection: "row", gap: 7, width: "100%", marginBottom: 34 },
-  prayerMiniCard: { flex: 1, minWidth: 0, minHeight: 74, borderRadius: 13, borderWidth: 1, borderColor: "rgba(255,255,255,0.075)", backgroundColor: "rgba(17,29,38,0.83)", alignItems: "center", justifyContent: "center", paddingHorizontal: 2, paddingVertical: 8, gap: 5 },
-  prayerMiniCardActive: { backgroundColor: C.gold, borderColor: C.gold },
-  prayerMiniName: { color: C.text, fontSize: 10, fontWeight: "700" },
-  prayerMiniNameActive: { color: C.background },
-  prayerMiniTime: { color: C.muted, fontSize: 9, fontVariant: ["tabular-nums"] },
-  prayerMiniTimeActive: { color: "#26383A", fontWeight: "700" },
+  heroSpacer: { height: 128 },
   sectionLabel: { color: "#8FA1A6", fontSize: 11, letterSpacing: 1.65, fontWeight: "700", marginLeft: 5, marginBottom: 12 },
   dayCard: { backgroundColor: "rgba(17,29,38,0.94)", borderWidth: 1, borderColor: "rgba(255,255,255,0.09)", borderRadius: 25, overflow: "hidden", marginBottom: 22 },
   dayRow: { minHeight: 83, flexDirection: "row", alignItems: "center", paddingHorizontal: 17, paddingVertical: 12, gap: 14 },
