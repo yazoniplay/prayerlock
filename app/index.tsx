@@ -1,17 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useMemo, useState, type ComponentProps } from "react";
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { useCallback, useEffect, useMemo, useState, type ComponentProps, type ReactNode } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Svg, { Circle, ClipPath, Defs, G, Path, Polygon } from "react-native-svg";
+import Svg, { Circle } from "react-native-svg";
 import {
   getPrayerSchedule,
   type PrayerScheduleEntry,
@@ -28,23 +22,28 @@ import {
   type PrayerLog,
 } from "../lib/prayer-tracking";
 
-const BG = "#0A1F1A";
-const CARD = "#102A23";
-const GOLD = "#DDBB82";
-const GOLD_BRIGHT = "#E8C589";
-const TEXT = "#F2EBDD";
-const MUTED = "#A7B8AD";
-const FAINT = "#70877B";
-const BORDER = "rgba(221,187,130,0.19)";
-const ARCH_PATH = "M0 78 C0 48 52 28 116 14 C172 2 220 0 250 0 C280 0 328 2 384 14 C448 28 500 48 500 78 L500 278 Q500 300 478 300 L22 300 Q0 300 0 278 Z";
+const C = {
+  background: "#07171B",
+  teal: "#0B4148",
+  tealDeep: "#092D35",
+  surface: "#111D26",
+  surfaceRaised: "#15232D",
+  gold: "#D8B66F",
+  goldBright: "#E7C77F",
+  text: "#F4F1E9",
+  muted: "#A5B0B8",
+  faint: "#77858F",
+  border: "rgba(214,185,119,0.16)",
+  divider: "rgba(255,255,255,0.07)",
+};
 
-const PRAYER_ICONS = {
-  Fajr: "partly-sunny-outline",
+const PRAYER_ICONS: Record<(typeof PRAYER_NAMES)[number], ComponentProps<typeof Ionicons>["name"]> = {
+  Fajr: "sunny-outline",
   Dhuhr: "sunny-outline",
   Asr: "partly-sunny-outline",
   Maghrib: "cloudy-night-outline",
   Isha: "moon-outline",
-} as const;
+};
 
 function prayerArabic(name: string) {
   switch (name) {
@@ -65,52 +64,41 @@ function clockTime(date: Date) {
   }).format(date);
 }
 
-function countdown(target: Date, now: Date) {
-  const total = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
-  const hours = Math.floor(total / 3600);
-  const minutes = Math.floor((total % 3600) / 60);
-  const seconds = total % 60;
-  return [hours, minutes, seconds].map((part) => String(part).padStart(2, "0")).join(":");
+function countdownLabel(target: Date, now: Date) {
+  const totalMinutes = Math.max(0, Math.ceil((target.getTime() - now.getTime()) / 60000));
+  if (totalMinutes < 1) return "less than a minute";
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (hours === 0) return `in ${totalMinutes} min`;
+  if (minutes === 0) return `in ${hours} hr`;
+  return `in ${hours} hr ${minutes} min`;
 }
 
-function todayLabel(date: Date) {
-  return new Intl.DateTimeFormat(undefined, {
+function dateLabels(date: Date) {
+  const gregorian = new Intl.DateTimeFormat(undefined, {
     weekday: "long",
-    day: "numeric",
     month: "long",
+    day: "numeric",
   }).format(date);
-}
-
-function GeometricArch() {
-  const tileSize = 60;
-  const tiles = Array.from({ length: 10 * 6 }, (_, index) => ({
-    x: (index % 10) * tileSize,
-    y: Math.floor(index / 10) * tileSize,
-  }));
-  const points = "60,30 40,34 49,49 34,40 30,60 26,40 11,49 20,34 0,30 20,26 11,11 26,20 30,0 34,20 49,11 40,26";
-  return (
-    <Svg pointerEvents="none" style={StyleSheet.absoluteFill} viewBox="0 0 500 300" preserveAspectRatio="none">
-      <Defs>
-        <ClipPath id="prayerlock-arch-clip">
-          <Path d={ARCH_PATH} />
-        </ClipPath>
-      </Defs>
-      <Path d={ARCH_PATH} fill={CARD} stroke={GOLD} strokeWidth={1.8} />
-      <G clipPath="url(#prayerlock-arch-clip)">
-        {tiles.map((tile, index) => (
-          <Polygon
-            key={index}
-            points={points}
-            transform={`translate(${tile.x} ${tile.y})`}
-            fill="none"
-            stroke={GOLD}
-            strokeWidth={0.8}
-            strokeOpacity={0.12}
-          />
-        ))}
-      </G>
-    </Svg>
-  );
+  let hijri = "";
+  try {
+    hijri = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(date) + " AH";
+  } catch {
+    try {
+      hijri = new Intl.DateTimeFormat("en-u-ca-islamic", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }).format(date) + " AH";
+    } catch {
+      hijri = "";
+    }
+  }
+  return { gregorian, hijri };
 }
 
 function ProgressRing({ value }: { value: number }) {
@@ -119,19 +107,13 @@ function ProgressRing({ value }: { value: number }) {
   const progress = (Math.max(0, Math.min(5, value)) / 5) * circumference;
   return (
     <View style={styles.ringWrap}>
-      <Svg width={76} height={76} viewBox="0 0 94 94">
-        <Circle cx="47" cy="47" r={radius} stroke="rgba(221,187,130,0.16)" strokeWidth="5" fill="none" />
+      <Svg width={72} height={72} viewBox="0 0 94 94">
+        <Circle cx="47" cy="47" r={radius} stroke="rgba(216,182,111,0.17)" strokeWidth="5" fill="none" />
         <Circle
-          cx="47"
-          cy="47"
-          r={radius}
-          stroke={GOLD}
-          strokeWidth="5"
-          strokeLinecap="round"
-          fill="none"
+          cx="47" cy="47" r={radius} stroke={C.gold} strokeWidth="5"
+          strokeLinecap="round" fill="none"
           strokeDasharray={`${progress} ${circumference}`}
-          rotation="-90"
-          origin="47, 47"
+          rotation="-90" origin="47, 47"
         />
       </Svg>
       <View style={styles.ringCenter}>
@@ -141,13 +123,51 @@ function ProgressRing({ value }: { value: number }) {
   );
 }
 
+function SectionLabel({ children }: { children: string }) {
+  return <Text style={styles.sectionLabel}>{children}</Text>;
+}
+
+function DayRow({
+  icon,
+  title,
+  subtitle,
+  onPress,
+  trailing,
+  disabled = false,
+}: {
+  icon: ComponentProps<typeof Ionicons>["name"];
+  title: string;
+  subtitle: string;
+  onPress?: () => void;
+  trailing?: ReactNode;
+  disabled?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [styles.dayRow, pressed && !disabled && styles.pressed]}
+    >
+      <View style={styles.dayIcon}>
+        <Ionicons name={icon} size={22} color={C.gold} />
+      </View>
+      <View style={styles.dayCopy}>
+        <Text style={styles.dayTitle}>{title}</Text>
+        <Text style={styles.daySubtitle}>{subtitle}</Text>
+      </View>
+      {trailing ?? <Ionicons name="chevron-forward" size={19} color={C.faint} />}
+    </Pressable>
+  );
+}
+
 export default function HomeScreen() {
   const router = useRouter();
   const [now, setNow] = useState(() => new Date());
   const [preferences, setPreferences] = useState<PrayerPreferences | null>(null);
   const [todayLog, setTodayLog] = useState<PrayerLog>({ date: "", completed: [] });
   const [history, setHistory] = useState<PrayerLog[]>([]);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -221,35 +241,40 @@ export default function HomeScreen() {
     prayerRows.forEach((row) => { if (row.isPrayer) result.set(row.name, row.time); });
     return result;
   }, [prayerRows]);
+  const dates = useMemo(() => dateLabels(now), [now]);
 
-  const navigate = (path: "/prayer-times" | "/track-improve" | "/settings") => {
-    setMenuOpen(false);
-    router.push(path);
-  };
+  const goPrayer = () => router.push("/prayer-times");
+  const goHabits = () => router.push("/track-improve");
+  const goSettings = () => router.push("/settings");
 
   return (
     <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
-      <StatusBar style="light" backgroundColor={BG} />
+      <StatusBar style="light" backgroundColor={C.tealDeep} />
       <View style={styles.screen}>
+        <LinearGradient
+          colors={["#0E5960", "#0B4148", "#092D35", C.background]}
+          locations={[0, 0.34, 0.72, 1]}
+          style={styles.backdrop}
+          pointerEvents="none"
+        />
+        <View pointerEvents="none" style={styles.glowOne} />
+        <View pointerEvents="none" style={styles.glowTwo} />
+
         <View style={styles.topBar}>
+          <View style={styles.brandLockup}>
+            <View style={styles.brandMark}>
+              <Ionicons name="shield-checkmark" size={25} color="#36BDAA" />
+            </View>
+            <Text style={styles.brand}>Prayerlock</Text>
+          </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Open menu"
-            onPress={() => setMenuOpen(true)}
-            hitSlop={12}
-            style={styles.topIcon}
+            accessibilityLabel="Open settings"
+            onPress={goSettings}
+            hitSlop={10}
+            style={({ pressed }) => [styles.settingsButton, pressed && styles.pressed]}
           >
-            <Ionicons name="menu-outline" size={27} color={TEXT} />
-          </Pressable>
-          <Text style={styles.brand}>PrayerLock</Text>
-          <View style={styles.topSpacer} />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Notifications are not available yet"
-            disabled
-            style={[styles.topIcon, styles.disabledIcon]}
-          >
-            <Ionicons name="notifications-outline" size={22} color={MUTED} />
+            <Ionicons name="settings-outline" size={23} color="#DCE5E5" />
           </Pressable>
         </View>
 
@@ -258,59 +283,40 @@ export default function HomeScreen() {
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.dateLine}>
-            <Text style={styles.dateText}>{todayLabel(now)}</Text>
-            <View style={styles.locationPill}>
-              <Ionicons name="location-outline" size={12} color={GOLD} />
-              <Text numberOfLines={1} style={styles.locationText}>
-                {preferences?.area || "Location not set"}
-              </Text>
-            </View>
+          <View style={styles.greetingBlock}>
+            <Text style={styles.arabicGreeting}>السَّلَامُ عَلَيْكُمْ</Text>
+            <Text style={styles.greeting}>Assalamu alaykum</Text>
+            <Text style={styles.gregorianDate}>{dates.gregorian}</Text>
+            {!!dates.hijri && <Text style={styles.hijriDate}>{dates.hijri}</Text>}
           </View>
 
-          <View style={styles.hero}>
-            <GeometricArch />
-            <View style={styles.heroContent}>
-              <Ionicons name="moon-outline" size={27} color={GOLD_BRIGHT} />
-              <Text style={styles.greeting}>Assalamu Alaikum</Text>
-              <Text style={styles.greetingSub}>May Allah accept our prayers</Text>
-
-              <Text style={styles.nextLabel}>NEXT PRAYER</Text>
-              <View style={styles.heroRule} />
-              {nextPrayer ? (
-                <>
-                  <Text style={styles.nextPrayerArabic}>{prayerArabic(nextPrayer.name)}</Text>
-                  <Text style={styles.nextPrayerName}>{nextPrayer.name}</Text>
-                  <Text style={styles.countdownLabel}>TIME REMAINING</Text>
-                  <Text style={styles.countdownValue}>{countdown(nextPrayer.time, now)}</Text>
-                  <Text style={styles.exactTime}>Prayer time · {clockTime(nextPrayer.time)}</Text>
-                </>
-              ) : (
-                <>
-                  <Text style={styles.setupHeading}>Set your prayer times</Text>
-                  <Text style={styles.setupBody}>
-                    Choose your location and calculation method to see your next salah and live countdown.
-                  </Text>
-                  <Pressable style={styles.setupButton} onPress={() => navigate("/prayer-times")}>
-                    <Text style={styles.setupButtonText}>SET UP PRAYER TIMES</Text>
-                    <Ionicons name="arrow-forward" size={15} color={BG} />
-                  </Pressable>
-                </>
-              )}
-            </View>
+          <View style={styles.nextPrayerBlock}>
+            {nextPrayer ? (
+              <>
+                <Text style={styles.nextPrayerName}>{nextPrayer.name}</Text>
+                <Text style={styles.nextPrayerMeta}>
+                  {countdownLabel(nextPrayer.time, now)} · {clockTime(nextPrayer.time)}
+                </Text>
+              </>
+            ) : (
+              <>
+                <Text style={styles.nextPrayerName}>Prayer</Text>
+                <Text style={styles.nextPrayerMeta}>Set your location to see prayer times</Text>
+                <Pressable onPress={goPrayer} style={styles.setupLink}>
+                  <Text style={styles.setupLinkText}>Set up prayer times</Text>
+                  <Ionicons name="arrow-forward" size={14} color={C.gold} />
+                </Pressable>
+              </>
+            )}
           </View>
 
           <View style={styles.prayerStrip}>
             {PRAYER_NAMES.map((name) => {
               const active = nextPrayer?.name === name;
-              const time = nextPrayer?.name === name ? nextPrayer.time : prayerTimeByName.get(name);
+              const time = active ? nextPrayer.time : prayerTimeByName.get(name);
               return (
                 <View key={name} style={[styles.prayerMiniCard, active && styles.prayerMiniCardActive]}>
-                  <Ionicons
-                    name={PRAYER_ICONS[name]}
-                    size={18}
-                    color={active ? BG : GOLD}
-                  />
+                  <Ionicons name={PRAYER_ICONS[name]} size={17} color={active ? C.background : C.gold} />
                   <Text numberOfLines={1} style={[styles.prayerMiniName, active && styles.prayerMiniNameActive]}>
                     {name}
                   </Text>
@@ -322,69 +328,65 @@ export default function HomeScreen() {
             })}
           </View>
 
-          <View style={styles.statsRow}>
-            <View style={styles.statCard}>
-              <Text style={styles.statTitle}>TODAY'S PROGRESS</Text>
-              <View style={styles.statContent}>
-                <ProgressRing value={loading ? 0 : completed} />
-                <Text style={styles.progressCaption}>prayers completed</Text>
-              </View>
-            </View>
-            <View style={styles.statCard}>
-              <Text style={styles.statTitle}>CURRENT STREAK</Text>
-              <View style={styles.streakContent}>
-                <Ionicons name="flame-outline" size={28} color={GOLD} />
-                <Text style={styles.streakNumber}>{loading ? "—" : streak}</Text>
-                <Text style={styles.streakDays}>days</Text>
-              </View>
-              <Text style={styles.statCaption}>Full days with all five prayers</Text>
-            </View>
+          <SectionLabel>YOUR DAY</SectionLabel>
+          <View style={styles.dayCard}>
+            <DayRow
+              icon="book-outline"
+              title="Quran"
+              subtitle="Continue your reading"
+              disabled
+              trailing={<Text style={styles.comingSoon}>SOON</Text>}
+            />
+            <View style={styles.rowDivider} />
+            <DayRow
+              icon="checkmark"
+              title={`Habits  ${loading ? "—" : completed}/5`}
+              subtitle={completed === 5 ? "All prayers completed" : "Next: Keep up with your salah"}
+              onPress={goHabits}
+            />
+            <View style={styles.rowDivider} />
+            <DayRow
+              icon="stats-chart-outline"
+              title="Your week"
+              subtitle={`${loading ? "Loading progress" : `${streak} day streak · ${completed}/5 prayers today`}`}
+              onPress={goHabits}
+              trailing={
+                <View style={styles.weekTrailing}>
+                  <Text style={styles.weekLink}>VIEW</Text>
+                  <Ionicons name="chevron-forward" size={17} color={C.faint} />
+                </View>
+              }
+            />
           </View>
 
-          <View style={styles.quoteCard}>
-            <Ionicons name="book-outline" size={17} color={GOLD} />
-            <Text style={styles.quoteText}>
-              “And establish prayer and give zakah and bow with those who bow.”
+          <View style={styles.verseCard}>
+            <Text style={styles.verseEyebrow}>VERSE OF THE DAY</Text>
+            <Text style={styles.verseArabic}>فَاصْبِرْ إِنَّ وَعْدَ اللَّهِ حَقٌّ</Text>
+            <Text style={styles.verseTranslation}>
+              “So be patient. Indeed, the promise of Allah is truth.”
             </Text>
-            <Text style={styles.quoteReference}>QURAN 2:43 · SAHIH INTERNATIONAL</Text>
+            <Text style={styles.verseReference}>SURAH AR-RUM · 30:60</Text>
+          </View>
+
+          <View style={styles.locationFoot}>
+            <Ionicons name="location-outline" size={13} color={C.faint} />
+            <Text numberOfLines={1} style={styles.locationText}>
+              {preferences?.area || "Prayer location not set"}
+            </Text>
+            <Pressable onPress={goPrayer} hitSlop={8}>
+              <Text style={styles.changeLocation}>CHANGE</Text>
+            </Pressable>
           </View>
         </ScrollView>
 
         <View style={styles.tabBar}>
           <TabItem icon="home" label="Home" active onPress={() => router.replace("/")} />
           <TabItem icon="book-outline" label="Quran" disabled onPress={() => undefined} />
-          <TabItem icon="stats-chart-outline" label="Stats" onPress={() => navigate("/track-improve")} />
-          <TabItem icon="time-outline" label="History" onPress={() => navigate("/track-improve")} />
-          <TabItem icon="person-outline" label="Profile" onPress={() => navigate("/settings")} />
+          <TabItem icon="moon-outline" label="Prayer" onPress={goPrayer} />
+          <TabItem icon="checkmark" label="Habits" onPress={goHabits} />
+          <TabItem icon="shield-outline" label="Protect" onPress={goSettings} />
         </View>
       </View>
-
-      <Modal
-        visible={menuOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setMenuOpen(false)}
-        statusBarTranslucent
-      >
-        <View style={styles.modalRoot}>
-          <Pressable style={styles.scrim} onPress={() => setMenuOpen(false)} />
-          <View style={styles.menuSheet}>
-            <View style={styles.menuHeading}>
-              <View>
-                <Text style={styles.menuTitle}>PrayerLock</Text>
-                <Text style={styles.menuSubtitle}>YOUR SPACE FOR SALAH</Text>
-              </View>
-              <Pressable accessibilityRole="button" accessibilityLabel="Close menu" onPress={() => setMenuOpen(false)} style={styles.closeButton}>
-                <Ionicons name="close" size={21} color={TEXT} />
-              </Pressable>
-            </View>
-            <MenuItem icon="time-outline" label="Prayer times" onPress={() => navigate("/prayer-times")} />
-            <MenuItem icon="checkmark-circle-outline" label="Track & improve" onPress={() => navigate("/track-improve")} />
-            <MenuItem icon="settings-outline" label="Settings" onPress={() => navigate("/settings")} />
-            <Text style={styles.menuFootnote}>Quran and notifications will appear here when those features are available.</Text>
-          </View>
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -409,9 +411,9 @@ function TabItem({
       accessibilityState={{ selected: active, disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={styles.tabItem}
+      style={({ pressed }) => [styles.tabItem, pressed && !disabled && styles.pressed]}
     >
-      <Ionicons name={icon} size={21} color={active ? GOLD : disabled ? "#53665C" : MUTED} />
+      <Ionicons name={icon} size={22} color={active ? C.gold : disabled ? "#46545D" : C.faint} />
       <Text style={[styles.tabLabel, active && styles.tabLabelActive, disabled && styles.tabLabelDisabled]}>
         {label}
       </Text>
@@ -419,84 +421,63 @@ function TabItem({
   );
 }
 
-function MenuItem({ icon, label, onPress }: { icon: ComponentProps<typeof Ionicons>["name"]; label: string; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.menuItem}>
-      <View style={styles.menuItemIcon}><Ionicons name={icon} size={19} color={GOLD} /></View>
-      <Text style={styles.menuItemText}>{label}</Text>
-      <Ionicons name="chevron-forward" size={17} color={FAINT} />
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: BG },
-  screen: { flex: 1, backgroundColor: BG, width: "100%", maxWidth: 560, alignSelf: "center" },
-  topBar: { height: 48, paddingHorizontal: 19, flexDirection: "row", alignItems: "center", gap: 12 },
-  topIcon: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
-  disabledIcon: { opacity: 0.72 },
-  brand: { color: TEXT, fontSize: 16, fontWeight: "700", letterSpacing: 0.1 },
-  topSpacer: { flex: 1 },
+  safe: { flex: 1, backgroundColor: C.background },
+  screen: { flex: 1, backgroundColor: C.background, width: "100%", maxWidth: 560, alignSelf: "center", overflow: "hidden" },
+  backdrop: { ...StyleSheet.absoluteFillObject, height: 560 },
+  glowOne: { position: "absolute", top: 105, left: "37%", width: 130, height: 130, borderRadius: 65, backgroundColor: "rgba(216,182,111,0.055)" },
+  glowTwo: { position: "absolute", top: 250, right: -80, width: 210, height: 210, borderRadius: 105, backgroundColor: "rgba(28,139,145,0.07)" },
+  topBar: { height: 62, paddingHorizontal: 25, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  brandLockup: { flexDirection: "row", alignItems: "center", gap: 10 },
+  brandMark: { width: 34, height: 38, alignItems: "center", justifyContent: "center" },
+  brand: { color: C.text, fontSize: 22, fontFamily: "Georgia", letterSpacing: 0.1 },
+  settingsButton: { width: 43, height: 43, borderRadius: 23, backgroundColor: "rgba(7,23,27,0.42)", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.06)" },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: 16, paddingTop: 7, paddingBottom: 18, gap: 13 },
-  dateLine: { minHeight: 25, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  dateText: { color: MUTED, fontSize: 11, fontWeight: "500" },
-  locationPill: { flexDirection: "row", alignItems: "center", gap: 4, maxWidth: "48%" },
-  locationText: { color: FAINT, fontSize: 10 },
-  hero: { height: 270, width: "100%", position: "relative", alignItems: "center" },
-  heroContent: { width: "100%", alignItems: "center", paddingHorizontal: 20, paddingTop: 13 },
-  greeting: { color: TEXT, fontSize: 21, lineHeight: 25, fontWeight: "600", marginTop: 4, letterSpacing: -0.35 },
-  greetingSub: { color: MUTED, fontSize: 13, lineHeight: 16, marginTop: 1, letterSpacing: 0 },
-  heroRule: { width: 40, height: 1, backgroundColor: "rgba(221,187,130,0.55)", marginTop: 4, marginBottom: 3 },
-  nextLabel: { color: GOLD, fontSize: 11, lineHeight: 14, fontWeight: "800", letterSpacing: 1.8, textAlign: "center" },
-  nextPrayerArabic: { color: GOLD_BRIGHT, fontSize: 15, marginTop: 2, fontFamily: "Noto Naskh Arabic" },
-  nextPrayerName: { color: TEXT, fontSize: 25, lineHeight: 29, fontWeight: "800", marginTop: 1, letterSpacing: -0.7 },
-  countdownLabel: { color: MUTED, fontSize: 8, fontWeight: "800", letterSpacing: 1.5, marginTop: 5 },
-  countdownValue: { color: GOLD_BRIGHT, fontSize: 29, lineHeight: 34, fontWeight: "700", fontVariant: ["tabular-nums"], letterSpacing: 1.4, marginTop: 3 },
-  exactTime: { color: MUTED, fontSize: 10, marginTop: 1 },
-  setupHeading: { color: TEXT, fontSize: 19, fontWeight: "700", marginTop: 12, textAlign: "center" },
-  setupBody: { color: MUTED, fontSize: 11, lineHeight: 16, textAlign: "center", marginTop: 8, maxWidth: 275 },
-  setupButton: { backgroundColor: GOLD, minHeight: 36, paddingHorizontal: 17, borderRadius: 22, flexDirection: "row", alignItems: "center", gap: 9, marginTop: 10 },
-  setupButtonText: { color: BG, fontSize: 9, fontWeight: "900", letterSpacing: 0.8 },
-  prayerStrip: { flexDirection: "row", gap: 6, width: "100%" },
-  prayerMiniCard: { flex: 1, minWidth: 0, minHeight: 70, borderRadius: 12, borderWidth: 1, borderColor: BORDER, backgroundColor: CARD, alignItems: "center", justifyContent: "center", paddingHorizontal: 1, paddingVertical: 6, gap: 3 },
-  prayerMiniCardActive: { backgroundColor: GOLD, borderColor: GOLD },
-  prayerMiniName: { color: TEXT, fontSize: 9, fontWeight: "700" },
-  prayerMiniNameActive: { color: BG },
-  prayerMiniTime: { color: MUTED, fontSize: 8, fontVariant: ["tabular-nums"] },
-  prayerMiniTimeActive: { color: "#34483C", fontWeight: "700" },
-  statsRow: { flexDirection: "row", gap: 10 },
-  statCard: { flex: 1, minWidth: 0, height: 124, borderRadius: 15, backgroundColor: CARD, borderWidth: 1, borderColor: BORDER, padding: 10 },
-  statTitle: { color: MUTED, fontSize: 8, fontWeight: "800", letterSpacing: 1.05 },
-  statContent: { flex: 1, alignItems: "center", justifyContent: "center", gap: 0 },
-  ringWrap: { width: 70, height: 70, alignItems: "center", justifyContent: "center" },
+  content: { paddingHorizontal: 19, paddingTop: 7, paddingBottom: 24 },
+  greetingBlock: { alignItems: "center", paddingTop: 11 },
+  arabicGreeting: { color: C.gold, fontSize: 31, lineHeight: 47, fontFamily: "serif", textAlign: "center", marginBottom: 6 },
+  greeting: { color: C.text, fontSize: 38, lineHeight: 48, fontFamily: "Georgia", textAlign: "center", letterSpacing: -0.7 },
+  gregorianDate: { color: "#D1D8D9", fontSize: 14, marginTop: 8, lineHeight: 20 },
+  hijriDate: { color: "#E3C989", fontSize: 14, marginTop: 1, lineHeight: 20 },
+  nextPrayerBlock: { alignItems: "center", paddingTop: 84, paddingBottom: 35 },
+  nextPrayerName: { color: C.text, fontSize: 61, lineHeight: 72, fontFamily: "Georgia", letterSpacing: -1.2 },
+  nextPrayerMeta: { color: "#D2DCDD", fontSize: 17, marginTop: 5, fontVariant: ["tabular-nums"] },
+  setupLink: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 12, paddingVertical: 8 },
+  setupLinkText: { color: C.gold, fontSize: 13, fontWeight: "700" },
+  prayerStrip: { flexDirection: "row", gap: 7, width: "100%", marginBottom: 34 },
+  prayerMiniCard: { flex: 1, minWidth: 0, minHeight: 74, borderRadius: 13, borderWidth: 1, borderColor: "rgba(255,255,255,0.075)", backgroundColor: "rgba(17,29,38,0.83)", alignItems: "center", justifyContent: "center", paddingHorizontal: 2, paddingVertical: 8, gap: 5 },
+  prayerMiniCardActive: { backgroundColor: C.gold, borderColor: C.gold },
+  prayerMiniName: { color: C.text, fontSize: 10, fontWeight: "700" },
+  prayerMiniNameActive: { color: C.background },
+  prayerMiniTime: { color: C.muted, fontSize: 9, fontVariant: ["tabular-nums"] },
+  prayerMiniTimeActive: { color: "#26383A", fontWeight: "700" },
+  sectionLabel: { color: "#8FA1A6", fontSize: 11, letterSpacing: 1.65, fontWeight: "700", marginLeft: 5, marginBottom: 12 },
+  dayCard: { backgroundColor: "rgba(17,29,38,0.94)", borderWidth: 1, borderColor: "rgba(255,255,255,0.09)", borderRadius: 25, overflow: "hidden", marginBottom: 22 },
+  dayRow: { minHeight: 83, flexDirection: "row", alignItems: "center", paddingHorizontal: 17, paddingVertical: 12, gap: 14 },
+  dayIcon: { width: 40, alignItems: "center", justifyContent: "center" },
+  dayCopy: { flex: 1, minWidth: 0 },
+  dayTitle: { color: C.text, fontSize: 17, fontWeight: "600", letterSpacing: -0.2 },
+  daySubtitle: { color: C.faint, fontSize: 13, marginTop: 4 },
+  comingSoon: { color: C.faint, fontSize: 9, letterSpacing: 0.8, fontWeight: "800" },
+  rowDivider: { height: 1, backgroundColor: C.divider, marginLeft: 17 },
+  weekTrailing: { flexDirection: "row", alignItems: "center", gap: 5 },
+  weekLink: { color: C.gold, fontSize: 9, letterSpacing: 0.8, fontWeight: "800" },
+  verseCard: { backgroundColor: "rgba(17,29,38,0.94)", borderWidth: 1, borderColor: "rgba(255,255,255,0.09)", borderRadius: 24, paddingHorizontal: 18, paddingTop: 23, paddingBottom: 22, alignItems: "center", marginBottom: 19 },
+  verseEyebrow: { color: C.gold, fontSize: 11, fontWeight: "700", letterSpacing: 1.8, marginBottom: 18 },
+  verseArabic: { color: C.text, fontSize: 28, lineHeight: 54, textAlign: "center", fontFamily: "serif", writingDirection: "rtl" },
+  verseTranslation: { color: "#D1D8D9", fontSize: 13, lineHeight: 20, textAlign: "center", marginTop: 13, fontFamily: "Georgia", fontStyle: "italic" },
+  verseReference: { color: C.gold, fontSize: 9, fontWeight: "800", letterSpacing: 1.2, marginTop: 14 },
+  locationFoot: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingVertical: 7 },
+  locationText: { color: C.faint, fontSize: 10, maxWidth: "65%" },
+  changeLocation: { color: C.gold, fontSize: 9, fontWeight: "800", letterSpacing: 0.7 },
+  tabBar: { minHeight: 76, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.09)", backgroundColor: "rgba(8,17,23,0.98)", flexDirection: "row", alignItems: "center", justifyContent: "space-around", paddingHorizontal: 5, paddingTop: 8, paddingBottom: 6 },
+  tabItem: { flex: 1, alignItems: "center", justifyContent: "center", gap: 5, minHeight: 55 },
+  tabLabel: { color: C.faint, fontSize: 10, fontWeight: "600" },
+  tabLabelActive: { color: C.gold, fontWeight: "700" },
+  tabLabelDisabled: { color: "#46545D" },
+  pressed: { opacity: 0.68 },
+  ringWrap: { width: 72, height: 72, alignItems: "center", justifyContent: "center" },
   ringCenter: { position: "absolute", alignItems: "center", justifyContent: "center" },
-  ringValue: { color: TEXT, fontSize: 17, fontWeight: "800", fontVariant: ["tabular-nums"] },
-  ringTotal: { color: MUTED, fontSize: 11, fontWeight: "600" },
-  statCopy: { flex: 1, alignItems: "center" },
-  statMain: { color: TEXT, fontSize: 24, fontWeight: "800", fontVariant: ["tabular-nums"] },
-  statCaption: { color: FAINT, fontSize: 9, lineHeight: 14, marginTop: 5 },
-  progressCaption: { color: FAINT, fontSize: 9, lineHeight: 12, marginTop: -1 },
-  streakContent: { flex: 1, justifyContent: "center", alignItems: "center", marginTop: 2 },
-  streakNumber: { color: TEXT, fontSize: 32, lineHeight: 36, fontWeight: "800", fontVariant: ["tabular-nums"], marginTop: 3 },
-  streakDays: { color: GOLD, fontSize: 11, fontWeight: "700", marginTop: -1 },
-  quoteCard: { minHeight: 78, borderWidth: 1, borderColor: BORDER, borderRadius: 14, paddingHorizontal: 15, paddingVertical: 9, alignItems: "center", justifyContent: "center", gap: 5, backgroundColor: "transparent" },
-  quoteText: { color: TEXT, fontSize: 12, lineHeight: 17, textAlign: "center", fontStyle: "italic", fontFamily: "Georgia" },
-  quoteReference: { color: GOLD, fontSize: 8, fontWeight: "800", letterSpacing: 1.1, textAlign: "center" },
-  tabBar: { minHeight: 65, borderTopWidth: 1, borderTopColor: BORDER, backgroundColor: "#0D241E", flexDirection: "row", alignItems: "center", justifyContent: "space-around", paddingHorizontal: 5, paddingTop: 7, paddingBottom: 4 },
-  tabItem: { flex: 1, alignItems: "center", justifyContent: "center", gap: 4, minHeight: 49 },
-  tabLabel: { color: MUTED, fontSize: 9, fontWeight: "600" },
-  tabLabelActive: { color: GOLD, fontWeight: "800" },
-  tabLabelDisabled: { color: "#53665C" },
-  modalRoot: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.28)" },
-  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.48)" },
-  menuSheet: { backgroundColor: "#102A23", borderTopLeftRadius: 23, borderTopRightRadius: 23, borderWidth: 1, borderColor: BORDER, paddingHorizontal: 20, paddingTop: 21, paddingBottom: 35, gap: 5 },
-  menuHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 13 },
-  menuTitle: { color: TEXT, fontSize: 19, fontWeight: "800" },
-  menuSubtitle: { color: FAINT, fontSize: 8, fontWeight: "800", letterSpacing: 1.2, marginTop: 4 },
-  closeButton: { width: 35, height: 35, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: "#18382D" },
-  menuItem: { minHeight: 54, flexDirection: "row", alignItems: "center", gap: 12, borderBottomWidth: 1, borderBottomColor: BORDER },
-  menuItemIcon: { width: 34, height: 34, borderRadius: 11, backgroundColor: "rgba(221,187,130,0.10)", alignItems: "center", justifyContent: "center" },
-  menuItemText: { flex: 1, color: TEXT, fontSize: 13, fontWeight: "600" },
-  menuFootnote: { color: FAINT, fontSize: 10, lineHeight: 16, marginTop: 13 },
+  ringValue: { color: C.text, fontSize: 17, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  ringTotal: { color: C.muted, fontSize: 11, fontWeight: "600" },
 });
