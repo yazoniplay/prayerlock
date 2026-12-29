@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState, type ComponentProps, type Re
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Svg, { Circle, Defs, LinearGradient as SvgLinearGradient, Path, Stop } from "react-native-svg";
+import Svg, { Circle } from "react-native-svg";
 import {
   getPrayerSchedule,
   type PrayerScheduleEntry,
@@ -22,9 +22,9 @@ import {
 } from "../lib/prayer-tracking";
 
 const C = {
-  background: "#07171B",
-  teal: "#0B4148",
-  tealDeep: "#092D35",
+  background: "#06251D",
+  teal: "#0D4937",
+  tealDeep: "#0A382B",
   surface: "#111D26",
   surfaceRaised: "#15232D",
   gold: "#D8B66F",
@@ -79,26 +79,6 @@ function dateLabels(date: Date) {
     }
   }
   return { gregorian, hijri };
-}
-
-function BackgroundArtwork() {
-  return (
-    <View pointerEvents="none" style={styles.backgroundArtwork}>
-      <Svg width="100%" height="100%" viewBox="0 0 390 520" preserveAspectRatio="xMidYMid slice">
-        <Defs>
-          <SvgLinearGradient id="prayerlockArtwork" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#D8B66F" stopOpacity="0.22" />
-            <Stop offset="1" stopColor="#D8B66F" stopOpacity="0.015" />
-          </SvgLinearGradient>
-        </Defs>
-        <Circle cx="286" cy="122" r="68" fill="#D8B66F" opacity="0.045" />
-        <Circle cx="286" cy="122" r="28" fill="#D8B66F" opacity="0.17" />
-        <Circle cx="299" cy="111" r="26" fill="#0B4148" />
-        <Path d="M0 421 C45 405 78 412 117 420 C158 429 184 404 226 411 C269 418 306 402 345 412 C366 417 380 421 390 424 L390 520 L0 520 Z" fill="url(#prayerlockArtwork)" />
-        <Path d="M0 462 L0 444 L24 444 L24 373 L32 373 L32 444 L48 444 L48 462 M64 462 L64 433 Q95 377 126 433 L126 462 Z M84 404 Q95 386 106 404 M145 462 L145 421 L158 421 L158 462 M151.5 421 L151.5 354 L158 354 L158 421 M148 354 Q154.5 338 161 354 M179 462 L179 434 Q212 373 245 434 L245 462 Z M201 400 Q212 381 223 400 M263 462 L263 426 L278 426 L278 462 M270.5 426 L270.5 364 L278 364 L278 426 M267 364 Q274 348 281 364 M296 462 L296 441 L315 441 L315 462 M324 462 L324 432 Q350 390 376 432 L376 462" fill="url(#prayerlockArtwork)" opacity="0.82" />
-      </Svg>
-    </View>
-  );
 }
 
 function ProgressRing({ value }: { value: number }) {
@@ -247,14 +227,11 @@ export default function HomeScreen() {
       <StatusBar style="light" backgroundColor={C.tealDeep} />
       <View style={styles.screen}>
         <LinearGradient
-          colors={["#0E5960", "#0B4148", "#092D35", C.background]}
-          locations={[0, 0.34, 0.72, 1]}
+          colors={["#176B4B", "#10583F", "#0B3F30", "#06251D"]}
+          locations={[0, 0.32, 0.7, 1]}
           style={styles.backdrop}
           pointerEvents="none"
         />
-        <View pointerEvents="none" style={styles.glowOne} />
-        <View pointerEvents="none" style={styles.glowTwo} />
-        <BackgroundArtwork />
 
         <View style={styles.topBar}>
           <View style={styles.brandLockup}>
@@ -404,10 +381,7 @@ function TabItem({
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.background },
   screen: { flex: 1, backgroundColor: C.background, width: "100%", maxWidth: 560, alignSelf: "center", overflow: "hidden" },
-  backdrop: { ...StyleSheet.absoluteFillObject, height: 560 },
-  glowOne: { position: "absolute", top: 105, left: "37%", width: 130, height: 130, borderRadius: 65, backgroundColor: "rgba(216,182,111,0.055)" },
-  glowTwo: { position: "absolute", top: 250, right: -80, width: 210, height: 210, borderRadius: 105, backgroundColor: "rgba(28,139,145,0.07)" },
-  backgroundArtwork: { position: "absolute", top: 185, left: 0, right: 0, height: 520, opacity: 0.8 },
+  backdrop: { ...StyleSheet.absoluteFillObject },
   topBar: { height: 62, paddingHorizontal: 25, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   brandLockup: { flexDirection: "row", alignItems: "center", gap: 10 },
   brandMark: { width: 34, height: 38, alignItems: "center", justifyContent: "center" },
@@ -445,7 +419,7 @@ const styles = StyleSheet.create({
   locationFoot: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingVertical: 7 },
   locationText: { color: C.faint, fontSize: 10, maxWidth: "65%" },
   changeLocation: { color: C.gold, fontSize: 9, fontWeight: "800", letterSpacing: 0.7 },
-  tabBar: { minHeight: 76, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.09)", backgroundColor: "rgba(8,17,23,0.98)", flexDirection: "row", alignItems: "center", justifyContent: "space-around", paddingHorizontal: 5, paddingTop: 8, paddingBottom: 6 },
+  tabBar: { minHeight: 76, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.09)", backgroundColor: "rgba(5,35,27,0.96)", flexDirection: "row", alignItems: "center", justifyContent: "space-around", paddingHorizontal: 5, paddingTop: 8, paddingBottom: 6 },
   tabItem: { flex: 1, alignItems: "center", justifyContent: "center", gap: 5, minHeight: 55 },
   tabLabel: { color: C.faint, fontSize: 10, fontWeight: "600" },
   tabLabelActive: { color: C.gold, fontWeight: "700" },
